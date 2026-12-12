@@ -4,9 +4,19 @@ from typing import Literal, TypedDict, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from sonde.agent.search_models import JobPostingData, SearchAttemptData, SearchPlanData
+
 QuestionField = Literal["role", "location", "seniority", "work_mode", "currency"]
 RunStatus = Literal[
-    "intake", "awaiting_clarification", "ready_for_search", "needs_input", "assessment_failed"
+    "intake",
+    "awaiting_clarification",
+    "ready_for_search",
+    "needs_input",
+    "assessment_failed",
+    "search_planned",
+    "retrieval_complete",
+    "retrieval_partial",
+    "retrieval_failed",
 ]
 
 
@@ -109,3 +119,7 @@ class ScoutState(TypedDict, total=False):
     clarification_rounds: int
     clarification_history: list[ClarificationTurn]
     run_notes: list[str]
+    search_plan: SearchPlanData | None
+    search_attempts: list[SearchAttemptData]
+    search_retries: int
+    postings: list[JobPostingData]

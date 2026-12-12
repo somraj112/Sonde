@@ -1,4 +1,4 @@
-"""Run the offline intake demo or opt into live Groq request assessment."""
+"""Run Sonde intake or opt into live Groq and Adzuna retrieval."""
 
 import argparse
 import json
@@ -9,9 +9,13 @@ from pydantic import ValidationError
 
 from sonde.agent.clarification import AssessmentUnavailable
 from sonde.agent.graph import build_graph
+from sonde.agent.search import SearchWorkflow
+from sonde.agent.search_models import SearchUnavailable
 from sonde.agent.state import HiringRequest
 from sonde.config import get_settings
+from sonde.services.adzuna import AdzunaClient
 from sonde.services.groq import GroqClarifier
+from sonde.services.groq_search import GroqSearchController
 
 
 def main() -> int:
@@ -19,19 +23,31 @@ def main() -> int:
     for field in ("role", "location", "seniority", "work-mode", "currency"):
         parser.add_argument(f"--{field}", default=None)
     parser.add_argument("--live", action="store_true", help="Use Groq instead of offline rules.")
+    parser.add_argument(
+        "--search",
+        action="store_true",
+        help="Fetch real Adzuna jobs (up to 3 calls). Implies --live.",
+    )
     args = parser.parse_args()
-    live = vars(args).pop("live")
+    search_enabled = vars(args).pop("search")
+    live = vars(args).pop("live") or search_enabled
     try:
         request = HiringRequest.model_validate(vars(args))
     except ValidationError:
         parser.error("Invalid hiring request. Check the field values and lengths.")
     try:
-        clarifier = GroqClarifier(get_settings()) if live else None
-    except AssessmentUnavailable as exc:
+        settings = get_settings() if live else None
+        clarifier = GroqClarifier(settings) if settings is not None else None
+        search = (
+            SearchWorkflow(GroqSearchController(settings), AdzunaClient(settings))
+            if search_enabled and settings is not None
+            else None
+        )
+    except (AssessmentUnavailable, SearchUnavailable) as exc:
         parser.error(str(exc))
     except ValidationError:
         parser.error("Invalid Sonde environment configuration. Check .env.")
-    graph = build_graph(clarifier=clarifier)
+    graph = build_graph(clarifier=clarifier, search=search)
     config = {"configurable": {"thread_id": str(uuid4())}}
     result = graph.invoke({"request": request.to_data()}, config=config)
     while result.get("__interrupt__"):
@@ -46,9 +62,23 @@ def main() -> int:
             print("\nStopped before retrieval; no market report generated.")
             return 1
         result = graph.invoke(Command(resume=answers), config=config)
-    print("\nIntake result (no live search performed):")
-    print(json.dumps(result, indent=2))
-    return 1 if result["status"] == "assessment_failed" else 0
+    if search_enabled:
+        print("\nRetrieval result (no market report generated):")
+        display = dict(result)
+        postings = display.pop("postings", [])
+        display["retrieved_postings_count"] = len(postings)
+        display["postings_preview"] = [
+            {
+                key: job[key]
+                for key in ("id", "title", "company", "location", "source_url", "source")
+            }
+            for job in postings[:5]
+        ]
+        print(json.dumps(display, indent=2))
+    else:
+        print("\nIntake result (no live search performed):")
+        print(json.dumps(result, indent=2))
+    return 1 if result["status"] in ("assessment_failed", "retrieval_failed") else 0
 
 
 if __name__ == "__main__":

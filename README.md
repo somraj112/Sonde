@@ -4,7 +4,7 @@
 
 Sonde is a human-in-the-loop AI agent designed to turn a hiring request into an evidence-backed market brief using real job postings. It aims to help hiring teams understand demand, compensation, requested skills and hiring outlook.
 
-> Project status: intake and Groq-backed request assessment implemented. Try the offline or live CLI for LangGraph interrupts and resumption. Job retrieval, PostgreSQL, reports and deployment are not implemented yet.
+> Project status: intake, Groq-backed assessment and bounded Adzuna retrieval implemented. Try the CLI for live job evidence; market reports, persistent storage and deployment follow in later milestones.
 
 ## Planned architecture
 
@@ -57,6 +57,24 @@ uv run python -m sonde.agent --live --role Engineer --location Texas
 
 `--live` opts into sending the hiring request fields to Groq. Sonde uses the configured `SONDE_MODEL` (GPT-OSS 120B by default) and validates its structured response with Pydantic. If inference or validation fails, the configured distinct `SONDE_FALLBACK_MODEL` (GPT-OSS 20B by default) is attempted once. Authentication/permission errors are not retried; exhaustion ends with `assessment_failed`, a sanitized note, and no search. Live model behavior can vary. A small deterministic guard ensures known vague or broad terms such as `Engineer` and `Texas` still require clarification even when the model reports no questions. Explicit scopes such as `Entire state of Texas` pass this guard; the model can identify additional ambiguities. Even a valid response is not proof that the search scope is semantically correct. The model is never allowed to modify the request directly.
 
+### Retrieve live job postings (Groq + Adzuna)
+
+Set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in the ignored local `.env` alongside the Groq key. See the [Adzuna API dashboard](https://developer.adzuna.com/) for your account-specific trial and usage limits. `--search` implies `--live` and actually consumes jobs API calls. The ordinary `--live` command only assesses intake.
+
+```bash
+# Clear request: up to three Adzuna calls; no credentials are printed.
+uv run python -m sonde.agent --search --role "Data Analyst" --location Bangalore
+
+# Ambiguous request: no retrieval until clarification is complete.
+uv run python -m sonde.agent --search --role Engineer --location Texas
+```
+
+The search planner resolves a supported country and suggests closely related titles. The model chooses the title and page using a LangChain `search_jobs` tool; the graph fixes geography and the request budget. Each run has a target of 25 relevant unique postings, requests at most 50 ads per page, and makes at most three Adzuna calls (initial 30-day lookback, then 60 and 90 days if necessary). There are no hidden network retries. API errors stop the run and preserve already collected evidence. `retrieval_complete` means the sample target was met; `retrieval_partial` means limited evidence; `retrieval_failed` means planning or retrieval failed before collecting evidence. These are not market briefs.
+
+The CLI displays the plan, per-call counts, unique sample size, run notes and five traceable source links. Full normalized records remain in graph state for later analysis. `provider_total` is the provider's estimate for that individual query; do not sum these counts across overlapping searches. Title filtering is lexical and geography is primarily provider-filtered (local searches use a 25 km radius); missing or contradictory locations are rejected where possible. Optional seniority/work-mode constraints are retained but not hard filters. Raw salary values are in local currency; unknown pay periods and prediction status are not invented.
+
+Data source: [The Adzuna API](https://www.adzuna.co.uk/). Use this prototype for personal/academic evaluation only; review [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service) and attribution/licensing requirements before publishing job ads, salary estimates, or data, or using the app commercially. Do not commit credentials, raw API responses, or credential-bearing URLs. Do not enable verbose HTTP request logging with live Adzuna credentials, because its authentication parameters are in the URL.
+
 ### Quality checks
 
 ```bash
@@ -70,7 +88,7 @@ uv run pytest
 sonde/             Reflex entry point and server-side Python package
   ui/              Web pages and components
   agent/           LangGraph intake, typed state and clarification
-  services/        Groq adapter; retrieval and persistence planned
+  services/        Groq and Adzuna adapters; persistence planned
   analytics/       Deterministic aggregation and normalization (planned)
 tests/             Automated tests
 samples/           Reproducible live-run artifacts (planned)
@@ -82,11 +100,11 @@ docs/              Architecture and deployment notes
 - [x] Repository scaffold, configuration and UI development preview
 - [x] Typed agent state, graph skeleton and human-in-the-loop clarification
 - [x] Groq-backed assessment and structured model outputs
-- [ ] Adzuna tool calling, filtering, deduplication and bounded search retries
+- [x] Adzuna tool calling, filtering, deduplication and bounded search retries
 - [ ] Batch analysis, evidence-backed structured reports and exports
 - [ ] PostgreSQL persistence, dashboard integration and deployment
 - [ ] Edge-case tests, two genuine sample runs and walkthrough
 
 ## Known limitations
 
-The intake graph uses an in-memory checkpointer. Offline mode uses conservative rules for ambiguous titles/locations; live mode requires a valid Groq key and access to the configured models. It does not gather live job postings, generate a market report, or connect to a database. Free infrastructure and model quotas will limit throughput when live processing is added.
+The intake graph uses an in-memory checkpointer. Offline mode uses conservative rules for ambiguous titles/locations; live mode requires a valid Groq key and access to the configured models. With `--search`, it gathers live postings but does not generate a market report or connect to a database. Market coverage, geographic precision, and title relevance are limited to the provider and current filtering policy. Free infrastructure and model quotas will limit throughput when live processing is added.

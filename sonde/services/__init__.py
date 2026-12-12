@@ -1,1 +1,1 @@
-"""Server-side provider adapters; persistence and retrieval follow in later milestones."""
+"""Server-side Groq and Adzuna adapters; persistence follows in a later milestone."""

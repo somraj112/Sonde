@@ -1,4 +1,4 @@
-"""Intake/clarification subworkflow. Retrieval and reporting follow in later milestones."""
+"""Intake, clarification, and bounded retrieval workflow."""
 
 from collections.abc import Mapping
 from typing import Literal
@@ -16,6 +16,7 @@ from sonde.agent.clarification import (
     RuleBasedClarifier,
     required_questions,
 )
+from sonde.agent.search import SearchWorkflow, route_after_fetch
 from sonde.agent.state import (
     ClarificationTurn,
     HiringRequest,
@@ -36,6 +37,10 @@ def intake(state: ScoutState) -> ScoutState:
         "clarification_rounds": 0,
         "clarification_history": [],
         "run_notes": [],
+        "search_plan": None,
+        "search_attempts": [],
+        "search_retries": 0,
+        "postings": [],
     }
 
 
@@ -104,6 +109,7 @@ def route_request(
 def build_graph(
     clarifier: RequestClarifier | None = None,
     checkpointer: BaseCheckpointSaver | None = None,
+    search: SearchWorkflow | None = None,
 ) -> CompiledStateGraph:
     """Compile the graph with injectable assessment and persistence dependencies."""
     assessor = clarifier if clarifier is not None else RuleBasedClarifier()
@@ -145,12 +151,30 @@ def build_graph(
     graph.add_node("intake", intake)
     graph.add_node("assess", assess)
     graph.add_node("clarify", clarify)
+    if search is not None:
+        graph.add_node("plan_search", search.plan)
+        graph.add_node("fetch_postings", search.fetch)
+        graph.add_node("broaden_search", search.broaden)
+        graph.add_conditional_edges(
+            "plan_search",
+            lambda state: "fetch" if state["status"] == "search_planned" else "done",
+            {"fetch": "fetch_postings", "done": END},
+        )
+        graph.add_conditional_edges(
+            "fetch_postings", route_after_fetch, {"broaden": "broaden_search", "done": END}
+        )
+        graph.add_edge("broaden_search", "fetch_postings")
     graph.add_edge(START, "intake")
     graph.add_edge("intake", "assess")
     graph.add_conditional_edges(
         "assess",
         route_request,
-        {"clarify": "clarify", "ready": END, "needs_input": END, "assessment_failed": END},
+        {
+            "clarify": "clarify",
+            "ready": "plan_search" if search is not None else END,
+            "needs_input": END,
+            "assessment_failed": END,
+        },
     )
     graph.add_edge("clarify", "assess")
     return graph.compile(checkpointer=checkpointer if checkpointer is not None else InMemorySaver())

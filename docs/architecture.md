@@ -30,7 +30,7 @@ flowchart TD
 
 Pydantic validates inputs and assessment results; only plain JSON-safe values enter the checkpoint. `build_graph` accepts an injected `RequestClarifier` and checkpointer. The default `RuleBasedClarifier` is a deliberately limited offline assessor. The CLI can explicitly select `GroqClarifier` for live inference. `InMemorySaver` enables true pause/resume in one process. A unique thread ID is passed by the caller; cross-thread tests verify isolation. Durable cross-process resumption requires the future PostgreSQL milestone.
 
-On interruption, the payload contains the normalized request, round and questions. On resumption, the node validates the answers, updates only requested fields, records the turn, and routes back to assessment. All writes happen after `interrupt()` because the interrupted node re-enters on resume. If the user remains vague, the graph exits without starting retrieval. Ready-for-search currently ends the graph; it will connect to the planning node next.
+On interruption, the payload contains the normalized request, round and questions. On resumption, the node validates the answers, updates only requested fields, records the turn, and routes back to assessment. All writes happen after `interrupt()` because the interrupted node re-enters on resume. If the user remains vague, the graph exits without starting retrieval. Ready-for-search ends the intake-only graph; when retrieval is enabled it routes to the planning node.
 
 ## Groq assessment (milestone 03)
 
@@ -39,6 +39,29 @@ On interruption, the payload contains the normalized request, round and question
 Each assessment attempts the primary model once, with a 20-second client timeout and no SDK retries. A distinct configured fallback receives at most one attempt if a provider or validation error occurs. Authentication and permission failures skip the fallback. The graph records a safe `assessment_failed` status if inference cannot complete, never silently switches to offline rules, and preserves any previously clarified answers. The three-round clarification limit remains enforced; at most four assessments can occur in a run (initial plus three resumed rounds).
 
 The key stays server-side and raw provider exceptions are not written into state or normal warning logs. Automated tests exercise the real Groq SDK request/response path with a mock HTTP transport, not live credentials. Live model availability and semantic performance still require an authenticated smoke test.
+
+## Bounded retrieval graph (milestone 04)
+
+```mermaid
+flowchart TD
+    R([Ready for search]) --> P[Plan search: Groq structured output]
+    P -->|Valid| T[Model selects bound search_jobs tool]
+    P -->|Invalid/unsupported market| E([Retrieval failed])
+    T --> A[Adzuna: one request]
+    A -->|Valid page| D[Normalize, filter, deduplicate]
+    A -->|API failure| F([Preserve partial evidence or fail safely])
+    D -->|Target met or budget exhausted| Z([Retrieval complete or partial])
+    D -->|Too few, retry budget remains| B[Broaden date window]
+    B --> T
+```
+
+Additional checkpointed channels: `search_plan` (country, normalized location, scope, titles, target and current date window), `search_attempts` (one record per attempted Adzuna call including its query, provider count, malformed/irrelevant/duplicate/added counts and sanitized error), `search_retries` (0–2), and `postings` (deduplicated, normalized records with source ID/URL and local currency).
+
+`GroqSearchController.plan` validates the country/title proposal with Pydantic, and `build_plan` retains the user's geographic scope and original role. Country heuristics cover explicit markets and the assessment examples; other locations rely on the model. Unsupported or conflicting country decisions stop before retrieval. The actual `@tool` named `search_jobs` is bound with `ChatGroq.bind_tools`; a model response must contain one valid call selecting a preplanned title and page. LangGraph validates then invokes it locally. The model sees prior attempt summaries when choosing a later query, never credentials, raw provider exceptions, or fabricated tool outputs.
+
+The conditional edge after `fetch_postings` routes to `broaden_search` only while fewer than 25 unique relevant ads have been collected and the three-call cap has not been reached. Each broaden step increases the lookback without changing geography. Failed HTTP calls stop immediately to protect trial quota. In-memory checkpoints retain evidence even after a later failure. Provider counts are query-specific and overlapping; the unique sample count is distinct from market-wide demand. Missing salary values, unknown periods and prediction flags remain explicit so later compensation analysis can handle them correctly.
+
+Provider contract: [Adzuna search documentation](https://developer.adzuna.com/docs/search). Deterministic tests use HTTP mock transports and cover actual LangChain tool binding, the request budget, missing data, provider failures and title/location filtering. Live API functionality still needs a user-authenticated smoke test. The relevance heuristic cannot guarantee semantic matches, and the provider's location hierarchy may vary across countries.
 
 ## Proposed full graph
 
@@ -58,7 +81,7 @@ flowchart TD
     J --> K[Validate and render market brief]
 ```
 
-The clarification node uses `interrupt()` and the caller resumes the same `thread_id` using `Command(resume=...)`. Search broadening will be limited to two retries. A PostgreSQL checkpointer is planned for deployment, with an in-memory alternative for isolated tests.
+The clarification node uses `interrupt()` and the caller resumes the same `thread_id` using `Command(resume=...)`. Search broadening is limited to two retries. A PostgreSQL checkpointer is planned for deployment, with an in-memory alternative for isolated tests.
 
 ## Deployment plan
 
