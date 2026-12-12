@@ -291,13 +291,43 @@ def theme_toggle() -> rx.Component:
     )
 
 
+def access_form() -> rx.Component:
+    return rx.el.section(
+        rx.el.h1("Open the workspace", class_name="scout-title"),
+        rx.el.p("Enter your Sonde demo passcode."),
+        rx.form(
+            rx.el.div(
+                rx.el.label("Demo passcode", html_for="demo-passcode"),
+                rx.el.input(
+                    type="password",
+                    id="demo-passcode",
+                    name="passcode",
+                    required=True,
+                    auto_complete="current-password",
+                    max_length=256,
+                ),
+                class_name="scout-field",
+            ),
+            rx.el.button("Unlock Sonde", type="submit", class_name="scout-primary"),
+            on_submit=ScoutState.unlock,
+            reset_on_submit=True,
+            class_name="scout-clarification scout-form",
+        ),
+        rx.cond(
+            ScoutState.access_error,
+            rx.el.p(ScoutState.access_error, role="alert", class_name="scout-error"),
+        ),
+        class_name="scout-intro",
+    )
+
+
 def home() -> rx.Component:
     return rx.el.div(
         rx.el.header(
             rx.el.div(
                 rx.el.span("sonde", rx.el.span("."), class_name="scout-wordmark"),
                 rx.el.nav(
-                    rx.el.a("History", href="#run-history"),
+                    rx.cond(~ScoutState.access_required, rx.el.a("History", href="#run-history")),
                     theme_toggle(),
                     aria_label="Workspace",
                 ),
@@ -305,6 +335,13 @@ def home() -> rx.Component:
             ),
             class_name="scout-top",
         ),
-        rx.el.main(new_scout(), run_panel(), history(), class_name="scout-wrap scout-main"),
+        rx.el.main(
+            rx.cond(
+                ScoutState.access_required,
+                access_form(),
+                rx.el.div(new_scout(), run_panel(), history()),
+            ),
+            class_name="scout-wrap scout-main",
+        ),
         class_name=rx.color_mode_cond("scout-shell scout-light", "scout-shell scout-dark"),
     )

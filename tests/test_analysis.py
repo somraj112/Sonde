@@ -533,3 +533,16 @@ def test_workspace_reopens_and_resumes_only_its_own_run(monkeypatch):
     assert len(jobs.calls) == 1
     assert "Searching job postings" in stages
     assert "Analysing posting evidence" in stages
+
+
+def test_hosted_action_budget_is_enforced_by_postgres():
+    from sonde.agent.persistence import open_store
+
+    database_url = os.getenv("SONDE_TEST_DATABASE_URL")
+    if not database_url:
+        pytest.skip("Set SONDE_TEST_DATABASE_URL to a disposable PostgreSQL database")
+    with open_store(database_url) as store, store.connection.transaction(force_rollback=True):
+        store.connection.execute("DELETE FROM sonde_demo_usage")
+        assert store.reserve_demo_action(2)
+        assert store.reserve_demo_action(2)
+        assert not store.reserve_demo_action(2)

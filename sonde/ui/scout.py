@@ -3,6 +3,7 @@
 import asyncio
 import logging
 from collections.abc import Callable
+from hmac import compare_digest
 from typing import TypedDict
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
@@ -10,6 +11,7 @@ from uuid import UUID, uuid4
 import reflex as rx
 from psycopg import Error as PostgresError
 from pydantic import ValidationError
+from reflex.config import get_config
 
 from sonde.agent.clarification import AssessmentUnavailable
 from sonde.agent.persistence import PooledConnectionError
@@ -109,8 +111,48 @@ class ScoutState(rx.State):
     _interrupt_id: str = ""
     _report_json: str = ""
     _report_markdown: str = ""
+    _unlocked: bool = False
+    access_error: str = ""
+
+    @rx.var(cache=False)
+    def access_required(self) -> bool:
+        # Also lock if the app is launched with a nonlocal public frontend URL.
+        config = get_config()
+        external_app = any(
+            urlsplit(url).hostname not in ("localhost", "127.0.0.1", "::1")
+            for url in (config.deploy_url, config.api_url)
+            if url
+        )
+        try:
+            protected = get_settings().protected_workspace
+        except ValidationError:
+            return True
+        return (protected or external_app) and not self._unlocked
+
+    @rx.event
+    def unlock(self, form: dict[str, str]):
+        try:
+            passcode = get_settings().sonde_demo_passcode
+        except ValidationError:
+            self.access_error = "Workspace access is unavailable. Contact the operator."
+            return
+        expected = passcode.get_secret_value() if passcode is not None else ""
+        if len(expected) < 24:
+            self.access_error = "Workspace access is unavailable. Contact the operator."
+            return
+        submitted = form.get("passcode")
+        if not isinstance(submitted, str) or not compare_digest(
+            submitted.encode(), expected.encode()
+        ):
+            self.access_error = "That passcode did not match."
+            return
+        self._unlocked = True
+        self.access_error = ""
+        return ScoutState.load_workspace
 
     def _workspace(self) -> Workspace:
+        if self.access_required:
+            raise RunUnavailable("Unlock the workspace first.")
         return Workspace(get_settings(), UUID(self.workspace_key))
 
     def _clear_view(self) -> None:
@@ -216,7 +258,7 @@ class ScoutState(rx.State):
     @rx.event(background=True)
     async def load_workspace(self):
         async with self:
-            if self.busy:
+            if self.busy or self.access_required:
                 return
             try:
                 UUID(self.workspace_key)
@@ -356,14 +398,14 @@ class ScoutState(rx.State):
 
     @rx.event
     def download_json(self):
-        if self._report_json:
+        if not self.access_required and self._report_json:
             return rx.download(
                 data=self._report_json, filename="brief.json", mime_type="application/json"
             )
 
     @rx.event
     def download_markdown(self):
-        if self._report_markdown:
+        if not self.access_required and self._report_markdown:
             return rx.download(
                 data=self._report_markdown, filename="brief.md", mime_type="text/markdown"
             )

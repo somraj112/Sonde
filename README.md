@@ -44,9 +44,9 @@ server restart. Clearing browser storage removes access to that workspace from t
 browser. The local CLI can still inspect saved runs by ID, including runs started
 before the dashboard existed.
 
-The dashboard is intended for local use. Before hosting it, add authorization and
-request limits for live scouting. The browser workspace key scopes history but does
-not establish a signed-in identity or control provider usage.
+The local workspace opens without a passcode. A hosted demo requires a shared
+passcode and enforces a daily budget for live starts and clarification submissions.
+See [deployment setup](docs/deployment.md) for configuration and verification.
 
 ### Try the intake graph (no credentials needed)
 
@@ -180,7 +180,8 @@ docs/              Architecture and deployment notes
 - [x] Batch analysis, evidence-backed structured reports and exports
 - [x] PostgreSQL checkpoints, saved reports and search history
 - [x] Reflex workspace, clarification, report evidence and run history
-- [ ] Hosted deployment
+- [x] Private demo access, live usage limits, and deployment configuration
+- [ ] Hosted release verification
 - [ ] Edge-case tests, two genuine sample runs and walkthrough
 
 ## Known limitations

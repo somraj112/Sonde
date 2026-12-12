@@ -119,6 +119,18 @@ def run(client, controller=None, role="Data Analyst", location="Bangalore", thre
     return result, graph, cfg
 
 
+def test_single_call_budget_stops_before_broadening(provider):
+    client, calls = provider(page([ad(1)]))
+    graph = build_graph(search=SearchWorkflow(Controller(), client, max_rounds=1))
+    result = graph.invoke(
+        {"request": HiringRequest(role="Data Analyst", location="Bangalore").to_data()},
+        config={"configurable": {"thread_id": "one-call"}},
+    )
+    assert result["status"] == "retrieval_partial"
+    assert result["search_retries"] == 0
+    assert len(result["search_attempts"]) == len(calls) == 1
+
+
 def test_one_call_adapter_and_normalization(provider):
     client, calls = provider(
         page(

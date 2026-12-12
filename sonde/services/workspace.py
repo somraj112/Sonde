@@ -51,6 +51,14 @@ class Workspace:
     def _run(self, thread_id: UUID, store: RunStore) -> ScoutRun:
         return ScoutRun(create_graph(self.settings, "report", store), thread_id, store)
 
+    def _reserve_action(self, store: RunStore) -> None:
+        if self.settings.protected_workspace and not store.reserve_demo_action(
+            self.settings.sonde_demo_actions_per_day
+        ):
+            raise RunUnavailable(
+                "The demo has reached today's live run limit. Try again after 00:00 UTC."
+            )
+
     def start(self, thread_id: UUID, request: HiringRequest, progress: Progress) -> RunView:
         with (
             open_store(self.database_url.get_secret_value()) as store,
@@ -58,7 +66,9 @@ class Workspace:
         ):
             if not acquired or store.mode(thread_id):
                 raise RunUnavailable("This run already exists. Reopen it from Run history.")
-            result = self._run(thread_id, store).start(
+            workflow = self._run(thread_id, store)
+            self._reserve_action(store)
+            result = workflow.start(
                 request, "report", workspace_id=self.workspace_id, progress=progress
             )
             return run_view(result)
@@ -84,6 +94,7 @@ class Workspace:
                 raise RunUnavailable("Answer each question to continue.")
             if any(len(answers[field].strip()) > 250 for field in fields):
                 raise RunUnavailable("Keep each answer to 250 characters or fewer.")
+            self._reserve_action(store)
             return run_view(
                 workflow.resume(interrupt_id, {field: answers[field] for field in fields}, progress)
             )

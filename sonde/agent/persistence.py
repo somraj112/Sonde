@@ -55,6 +55,12 @@ class RunStore:
                 ON sonde_runs (workspace_id, started_at DESC, thread_id DESC)
                 WHERE workspace_id IS NOT NULL
             """)
+            self.connection.execute("""
+                CREATE TABLE IF NOT EXISTS sonde_demo_usage (
+                    utc_day date PRIMARY KEY,
+                    actions integer NOT NULL
+                )
+            """)
         finally:
             self.connection.execute("SELECT pg_advisory_unlock(41401, 6)")
 
@@ -98,6 +104,23 @@ class RunStore:
             WHERE thread_id = %s AND completed_at IS NULL
             """,
             (Jsonb(request), thread_id),
+        )
+
+    def reserve_demo_action(self, limit: int) -> bool:
+        """Count accepted attempts across workspaces, processes and restarts."""
+        return (
+            self.connection.execute(
+                """
+            INSERT INTO sonde_demo_usage (utc_day, actions)
+            VALUES ((now() AT TIME ZONE 'UTC')::date, 1)
+            ON CONFLICT (utc_day) DO UPDATE
+                SET actions = sonde_demo_usage.actions + 1
+                WHERE sonde_demo_usage.actions < %s
+            RETURNING actions
+            """,
+                (limit,),
+            ).fetchone()
+            is not None
         )
 
     def mode(self, thread_id: UUID) -> str | None:

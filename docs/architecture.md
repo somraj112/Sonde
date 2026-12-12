@@ -138,7 +138,11 @@ The clarification node uses `interrupt()` and the caller resumes the same `threa
 
 ## Deployment plan
 
-Use a single web service for Reflex frontend and Python backend, managed PostgreSQL on Neon, and server-side Groq/Adzuna credentials. Evaluate Reflex Cloud availability first; a Dockerized deployment is the fallback. No production URL exists yet.
+The hosted workspace uses a server-verified demo passcode before any history read,
+resume, or live search. A PostgreSQL counter reserves one action for an accepted
+start or clarification submission and enforces one shared limit per UTC day.
+The browser workspace key still scopes access to saved runs. This is a private demo
+gate with a shared passcode. See [deployment setup](deployment.md).
 
 ## Data integrity
 

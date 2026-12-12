@@ -175,9 +175,16 @@ def route_after_fetch(state: ScoutState) -> Literal["broaden", "done"]:
 class SearchWorkflow:
     """Graph nodes for planning, one model-selected tool call, and at most two broadenings."""
 
-    def __init__(self, controller: SearchController, client: JobsClient) -> None:
+    def __init__(
+        self,
+        controller: SearchController,
+        client: JobsClient,
+        *,
+        max_rounds: int = MAX_SEARCH_ROUNDS,
+    ) -> None:
         self.controller = controller
         self.client = client
+        self.max_rounds = max_rounds
 
     def plan(self, state: ScoutState) -> ScoutState:
         request = HiringRequest.model_validate(state["request"])
@@ -216,7 +223,7 @@ class SearchWorkflow:
         plan = SearchPlan.model_validate(state["search_plan"])
         attempts = state["search_attempts"]
         existing = state["postings"]
-        if len(attempts) >= MAX_SEARCH_ROUNDS:
+        if len(attempts) >= self.max_rounds:
             return {
                 "status": "retrieval_partial",
                 "run_notes": [*state["run_notes"], "Search call limit reached."],
@@ -271,7 +278,7 @@ class SearchWorkflow:
         notes = list(state["run_notes"])
         if len(merged) >= plan.target_postings:
             status = "retrieval_complete"
-        elif len(attempts) >= MAX_SEARCH_ROUNDS:
+        elif len(attempts) >= self.max_rounds:
             status = "retrieval_partial"
             notes.append(
                 f"Only {len(merged)} relevant unique postings after {len(attempts)} calls; "

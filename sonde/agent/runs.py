@@ -32,7 +32,11 @@ STAGES = {
 
 def create_graph(settings: Settings, mode: str, store: RunStore | None) -> CompiledStateGraph:
     search = (
-        SearchWorkflow(GroqSearchController(settings), AdzunaClient(settings))
+        SearchWorkflow(
+            GroqSearchController(settings),
+            AdzunaClient(settings),
+            max_rounds=settings.sonde_adzuna_calls_per_run,
+        )
         if mode in ("search", "report")
         else None
     )
