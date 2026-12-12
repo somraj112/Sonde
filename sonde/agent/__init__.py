@@ -1,1 +1,1 @@
-"""LangGraph state, nodes and routing (planned)."""
+"""LangGraph intake workflow, typed state and clarification contracts."""
