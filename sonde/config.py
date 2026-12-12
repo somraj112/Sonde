@@ -1,0 +1,40 @@
+"""Server-side environment configuration. No credentials are sent to the UI."""
+
+from functools import lru_cache
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Configuration is loaded lazily; the scaffold runs without API credentials."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    groq_api_key: SecretStr | None = None
+    sonde_model: str = "openai/gpt-oss-120b"
+    sonde_fallback_model: str = "openai/gpt-oss-20b"
+    adzuna_app_id: str | None = None
+    adzuna_app_key: SecretStr | None = None
+    database_url: SecretStr | None = None
+
+    @field_validator(
+        "groq_api_key", "adzuna_app_id", "adzuna_app_key", "database_url", mode="before"
+    )
+    @classmethod
+    def empty_to_none(cls, value: object) -> object:
+        """Treat blank placeholders in .env as unset, rather than credentials."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Load settings when a server-side feature needs them."""
+    return Settings()

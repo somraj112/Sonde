@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.web/
+.states/
+.DS_Store
+*.egg-info/
+dist/
+build/
+coverage.xml
+.coverage
+
+.uv-cache/
+
+# Confidential hiring assessment (not part of the public repository).
+Joveo_Talent_Agent_Assessment.pdf
