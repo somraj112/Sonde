@@ -1,0 +1,13 @@
+# Only the application, build manifests and entrypoint go into the build context.
+**
+!requirements.txt
+!rxconfig.py
+!sonde/
+!sonde/**/*.py
+!assets/
+!assets/sonde.css
+!reflex.lock/
+!reflex.lock/bun.lock
+!reflex.lock/package.json
+!docker/
+!docker/start.sh

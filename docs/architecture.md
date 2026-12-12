@@ -142,7 +142,7 @@ The hosted workspace uses a server-verified demo passcode before any history rea
 resume, or live search. A PostgreSQL counter reserves one action for an accepted
 start or clarification submission and enforces one shared limit per UTC day.
 The browser workspace key still scopes access to saved runs. This is a private demo
-gate with a shared passcode. See [deployment setup](deployment.md).
+gate with a shared passcode.
 
 ## Data integrity
 

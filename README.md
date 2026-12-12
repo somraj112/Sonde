@@ -46,7 +46,6 @@ before the dashboard existed.
 
 The local workspace opens without a passcode. A hosted demo requires a shared
 passcode and enforces a daily budget for live starts and clarification submissions.
-See [deployment setup](docs/deployment.md) for configuration and verification.
 
 ### Try the intake graph (no credentials needed)
 
