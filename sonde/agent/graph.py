@@ -1,4 +1,4 @@
-"""Intake, clarification, and bounded retrieval workflow."""
+"""Intake, clarification, retrieval and optional market analysis workflow."""
 
 from collections.abc import Mapping
 from typing import Literal
@@ -10,6 +10,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
+from sonde.agent.analysis import AnalysisWorkflow
 from sonde.agent.clarification import (
     AssessmentUnavailable,
     RequestClarifier,
@@ -41,6 +42,13 @@ def intake(state: ScoutState) -> ScoutState:
         "search_attempts": [],
         "search_retries": 0,
         "postings": [],
+        "retrieval_status": None,
+        "analysis_extractions": [],
+        "analysis_batches": [],
+        "analysis_as_of": "",
+        "market_metrics": None,
+        "report": None,
+        "report_markdown": None,
     }
 
 
@@ -110,8 +118,11 @@ def build_graph(
     clarifier: RequestClarifier | None = None,
     checkpointer: BaseCheckpointSaver | None = None,
     search: SearchWorkflow | None = None,
+    analysis: AnalysisWorkflow | None = None,
 ) -> CompiledStateGraph:
     """Compile the graph with injectable assessment and persistence dependencies."""
+    if analysis is not None and search is None:
+        raise ValueError("Analysis requires a search workflow")
     assessor = clarifier if clarifier is not None else RuleBasedClarifier()
 
     def assess(state: ScoutState) -> ScoutState:
@@ -160,9 +171,28 @@ def build_graph(
             lambda state: "fetch" if state["status"] == "search_planned" else "done",
             {"fetch": "fetch_postings", "done": END},
         )
-        graph.add_conditional_edges(
-            "fetch_postings", route_after_fetch, {"broaden": "broaden_search", "done": END}
-        )
+        if analysis is not None:
+            graph.add_node("analyse_postings", analysis.analyse)
+            graph.add_node("aggregate_market", analysis.aggregate)
+            graph.add_node("write_brief", analysis.write)
+            graph.add_edge("analyse_postings", "aggregate_market")
+            graph.add_edge("aggregate_market", "write_brief")
+            graph.add_edge("write_brief", END)
+
+        def route_retrieval(state: ScoutState) -> Literal["broaden", "done", "analyse"]:
+            route = route_after_fetch(state)
+            if (
+                route == "done"
+                and analysis is not None
+                and state["status"] in ("retrieval_complete", "retrieval_partial")
+            ):
+                return "analyse"
+            return route
+
+        routes = {"broaden": "broaden_search", "done": END}
+        if analysis is not None:
+            routes["analyse"] = "analyse_postings"
+        graph.add_conditional_edges("fetch_postings", route_retrieval, routes)
         graph.add_edge("broaden_search", "fetch_postings")
     graph.add_edge(START, "intake")
     graph.add_edge("intake", "assess")

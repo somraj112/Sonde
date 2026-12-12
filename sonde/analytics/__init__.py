@@ -1,1 +1,1 @@
-"""Deterministic market metrics (planned)."""
+"""Grounded extraction, deterministic metrics, and structured market briefs."""

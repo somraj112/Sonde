@@ -4,7 +4,7 @@
 
 Sonde is a human-in-the-loop AI agent designed to turn a hiring request into an evidence-backed market brief using real job postings. It aims to help hiring teams understand demand, compensation, requested skills and hiring outlook.
 
-> Project status: intake, Groq-backed assessment and bounded Adzuna retrieval implemented. Try the CLI for live job evidence; market reports, persistent storage and deployment follow in later milestones.
+> Project status: end-to-end CLI market briefs implemented, including clarification, real Adzuna retrieval, batched Groq extraction and deterministic statistics. Persistent storage, dashboard integration and deployment follow in later milestones.
 
 ## Planned architecture
 
@@ -75,6 +75,30 @@ The CLI displays the plan, per-call counts, unique sample size, run notes and fi
 
 Data source: [The Adzuna API](https://www.adzuna.co.uk/). Use this prototype for personal/academic evaluation only; review [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service) and attribution/licensing requirements before publishing job ads, salary estimates, or data, or using the app commercially. Do not commit credentials, raw API responses, or credential-bearing URLs. Do not enable verbose HTTP request logging with live Adzuna credentials, because its authentication parameters are in the URL.
 
+### Generate a complete market brief
+
+With both provider credentials configured, run:
+
+```bash
+uv run python -m sonde.agent --report --role "Data Analyst" --location Bangalore \
+  --output-dir .sonde-runs/bangalore
+```
+
+For an ambiguous request:
+
+```bash
+uv run python -m sonde.agent --report --role Engineer --location Texas \
+  --output-dir .sonde-runs/texas
+```
+
+`--report` implies live assessment and retrieval, so each run consumes up to three Adzuna calls. It sends small batches of posting titles and snippets to Groq for explicit skill/pay extraction (at most 12 ads and approximately 12,000 characters per batch); model responses with incorrect IDs are rejected, and unsupported mentions are discarded. All numerical statistics are calculated locally in Python. Batches run sequentially to respect provider quotas. Failed extraction batches are disclosed and do not trigger another Adzuna search. A report can still be produced with partial evidence; `report_complete` means retrieval and extraction completed, not that all ads disclosed comparable pay.
+
+The same validated `MarketBrief` Pydantic object generates `brief.json` and `brief.md`. A brief includes demand and recency, named employer rankings, disclosure percentage, comparable annualized median and middle 50%, alias-normalized skill counts, recommendations, confidence tags, a directional outlook, evidence IDs/links, and the clarification exchange and run notes. The JSON includes per-skill, employer and annualized salary evidence. No raw job text is exported. Output directories are never overwritten; the suggested `.sonde-runs/` directory is ignored by Git. For public submission review the provider terms, attribution and source URLs before selecting sample briefs.
+
+Pay is compared in local currency only. Explicit text amounts or non-predicted complete provider ranges with a known period are eligible. Range midpoints are annualized using 2,080 hours, 260 working days, 52 weeks or 12 months. Part-time pay, unknown period, unmatched currencies, open-ended ranges and provider predictions without actual disclosure are excluded from comparable statistics. A salary band requires at least five comparable postings; otherwise the report says it is unavailable.
+
+Confidence is relative to the observed sample: High at 25+ supporting ads and 70%+ coverage, Medium at 10+ and 35%+, Low otherwise. These thresholds are conservative heuristics, not population-level confidence intervals. Hiring outlook uses limited demand-pressure signals, always Low confidence: neither candidate supply nor time-to-fill is known.
+
 ### Quality checks
 
 ```bash
@@ -87,9 +111,9 @@ uv run pytest
 ```text
 sonde/             Reflex entry point and server-side Python package
   ui/              Web pages and components
-  agent/           LangGraph intake, typed state and clarification
-  services/        Groq and Adzuna adapters; persistence planned
-  analytics/       Deterministic aggregation and normalization (planned)
+  agent/           LangGraph intake, retrieval and analysis nodes
+  services/        Groq inference and Adzuna retrieval adapters
+  analytics/       Grounded extraction, salary normalization and brief rendering
 tests/             Automated tests
 samples/           Reproducible live-run artifacts (planned)
 docs/              Architecture and deployment notes
@@ -101,10 +125,10 @@ docs/              Architecture and deployment notes
 - [x] Typed agent state, graph skeleton and human-in-the-loop clarification
 - [x] Groq-backed assessment and structured model outputs
 - [x] Adzuna tool calling, filtering, deduplication and bounded search retries
-- [ ] Batch analysis, evidence-backed structured reports and exports
+- [x] Batch analysis, evidence-backed structured reports and exports
 - [ ] PostgreSQL persistence, dashboard integration and deployment
 - [ ] Edge-case tests, two genuine sample runs and walkthrough
 
 ## Known limitations
 
-The intake graph uses an in-memory checkpointer. Offline mode uses conservative rules for ambiguous titles/locations; live mode requires a valid Groq key and access to the configured models. With `--search`, it gathers live postings but does not generate a market report or connect to a database. Market coverage, geographic precision, and title relevance are limited to the provider and current filtering policy. Free infrastructure and model quotas will limit throughput when live processing is added.
+The intake graph uses an in-memory checkpointer. Offline mode uses conservative rules for ambiguous titles/locations; live mode requires a valid Groq key and access to the configured models. With `--search` it gathers live postings; with `--report` it generates a structured market brief. It does not yet connect to a database. Market coverage, geographic precision, and title relevance are limited to the provider and current filtering policy. Free infrastructure and model quotas can limit retrieval and extraction throughput. Missing or truncated pay and skill evidence can make some recommendations unavailable.

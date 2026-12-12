@@ -2,9 +2,10 @@
 
 from typing import Literal, TypedDict, cast
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 from sonde.agent.search_models import JobPostingData, SearchAttemptData, SearchPlanData
+from sonde.analytics.models import BatchAuditData, PostingExtractionData
 
 QuestionField = Literal["role", "location", "seniority", "work_mode", "currency"]
 RunStatus = Literal[
@@ -17,6 +18,9 @@ RunStatus = Literal[
     "retrieval_complete",
     "retrieval_partial",
     "retrieval_failed",
+    "analysing",
+    "report_complete",
+    "report_partial",
 ]
 
 
@@ -123,3 +127,10 @@ class ScoutState(TypedDict, total=False):
     search_attempts: list[SearchAttemptData]
     search_retries: int
     postings: list[JobPostingData]
+    retrieval_status: Literal["retrieval_complete", "retrieval_partial"] | None
+    analysis_extractions: list[PostingExtractionData]
+    analysis_batches: list[BatchAuditData]
+    analysis_as_of: str
+    market_metrics: dict[str, JsonValue] | None
+    report: dict[str, JsonValue] | None
+    report_markdown: str | None

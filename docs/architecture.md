@@ -63,6 +63,28 @@ The conditional edge after `fetch_postings` routes to `broaden_search` only whil
 
 Provider contract: [Adzuna search documentation](https://developer.adzuna.com/docs/search). Deterministic tests use HTTP mock transports and cover actual LangChain tool binding, the request budget, missing data, provider failures and title/location filtering. Live API functionality still needs a user-authenticated smoke test. The relevance heuristic cannot guarantee semantic matches, and the provider's location hierarchy may vary across countries.
 
+## Market analysis and structured briefs (milestone 05)
+
+```mermaid
+flowchart TD
+    R([Retrieval complete or partial]) --> E[Analyse snippets in bounded batches]
+    E --> V[Validate posting IDs and literal evidence]
+    V --> M[Aggregate market metrics in Python]
+    M --> B[Construct validated MarketBrief]
+    B --> J[JSON export]
+    B --> MD[Markdown rendering]
+```
+
+The optional `AnalysisWorkflow` adds `analyse_postings`, `aggregate_market`, and `write_brief` nodes. Retrieval failures before evidence collection stop without a fabricated brief; a successful but empty/partial sample can yield an explicitly low-evidence report. Earlier intake-only and retrieval-only modes stay available. New JSON-safe graph channels are `retrieval_status`, `analysis_extractions`, `analysis_batches`, `analysis_as_of`, `market_metrics`, `report`, and `report_markdown`. Each batch audit records requested/analysed count, discarded mentions and sanitized errors.
+
+The model receives only posting IDs, titles and snippets. `GroqMarketExtractor` uses strict Pydantic structured output for up to 12 ads per batch and approximately 12,000 characters of inputs, with one distinct fallback model. The graph matches exact IDs, verifies literal evidence, canonicalizes skill aliases (e.g. Postgres/PostgreSQL) and retains at most one occurrence per posting. Batches are sequential and the aggregator works for arbitrary collection sizes; the test suite includes 205 postings. API access failures stop further model calls and preserve earlier extraction; validation failures omit only the affected batch. Adzuna is never called again merely because analysis failed.
+
+All counts, employer rankings, recent postings, salary normalization, percentiles and evidence IDs come from Python, not model arithmetic. Salary disclosure and comparable salary coverage are separate: a non-predicted provider amount can count as disclosed while being excluded from numerical comparisons if its period is unknown. Explicit text ranges are parsed conservatively and normalized to annualized local-currency midpoints; predicted amounts, unverified periods, mismatched currencies and part-time amounts are excluded. Per-posting normalized amounts, source periods and basis are retained for reproducibility. Percentiles are inclusive linear interpolations over sorted midpoints. A recommendation uses the middle 50% only when at least five comparable values exist. No FX rate or missing salary is invented.
+
+Confidence thresholds: High requires >=25 supporting distinct ads and >=70% evidence coverage, Medium >=10 and >=35%, otherwise Low. These are sample-strength tags, not statistical confidence intervals. The three-label hiring outlook is always Low: `Hard to fill` is a demand-pressure proxy for >=40 sampled ads, >=10 employers, >=70% date coverage and >=60% recent dated ads; `Favourable` requires >=15 ads, >=70% employer coverage, <=3 employers and an initial provider count <=25; otherwise `Competitive` is the conservative default, explicitly noting insufficient evidence for small samples. Candidate supply and fill time are not measured.
+
+`MarketBrief` is validated with Pydantic, including evidence IDs and support counts, then rendered deterministically into both JSON and readable Markdown; this avoids a final LLM hallucinating metrics. Actual data is attributed to [The Adzuna API](https://www.adzuna.co.uk/) with traceable source links. Raw snippets and API credentials are not exported. See the README for limitations and provider terms.
+
 ## Proposed full graph
 
 ```mermaid
