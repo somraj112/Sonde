@@ -10,7 +10,12 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
-from sonde.agent.clarification import RequestClarifier, RuleBasedClarifier
+from sonde.agent.clarification import (
+    AssessmentUnavailable,
+    RequestClarifier,
+    RuleBasedClarifier,
+    required_questions,
+)
 from sonde.agent.state import (
     ClarificationTurn,
     HiringRequest,
@@ -88,9 +93,11 @@ def clarify(state: ScoutState) -> ScoutState:
     }
 
 
-def route_request(state: ScoutState) -> Literal["clarify", "ready", "needs_input"]:
-    if state["status"] == "needs_input":
-        return "needs_input"
+def route_request(
+    state: ScoutState,
+) -> Literal["clarify", "ready", "needs_input", "assessment_failed"]:
+    if state["status"] in ("needs_input", "assessment_failed"):
+        return state["status"]
     return "clarify" if state["questions"] else "ready"
 
 
@@ -103,14 +110,17 @@ def build_graph(
 
     def assess(state: ScoutState) -> ScoutState:
         request = HiringRequest.model_validate(state["request"])
-        result = RequestAssessment.model_validate(assessor.assess(request))
-        # A future model may overlook a missing required detail. Enforce that invariant here.
-        missing = {field for field in ("role", "location") if not getattr(request, field)}
-        required = [
-            question
-            for question in RuleBasedClarifier().assess(request).questions
-            if question.field in missing
-        ]
+        try:
+            result = RequestAssessment.model_validate(assessor.assess(request))
+        except AssessmentUnavailable as exc:
+            return {
+                "questions": [],
+                "status": "assessment_failed",
+                "run_notes": [*state["run_notes"], str(exc), "Search has not started."],
+            }
+        # Enforce known ambiguity and missing-detail guards regardless of assessor.
+        by_field = {question.field: question for question in result.questions}
+        required = [by_field.get(q.field, q) for q in required_questions(request)]
         required_fields = {question.field for question in required}
         questions = [
             question.to_data()
@@ -140,7 +150,7 @@ def build_graph(
     graph.add_conditional_edges(
         "assess",
         route_request,
-        {"clarify": "clarify", "ready": END, "needs_input": END},
+        {"clarify": "clarify", "ready": END, "needs_input": END, "assessment_failed": END},
     )
     graph.add_edge("clarify", "assess")
     return graph.compile(checkpointer=checkpointer if checkpointer is not None else InMemorySaver())

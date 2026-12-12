@@ -5,7 +5,9 @@ from typing import Literal, TypedDict, cast
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 QuestionField = Literal["role", "location", "seniority", "work_mode", "currency"]
-RunStatus = Literal["intake", "awaiting_clarification", "ready_for_search", "needs_input"]
+RunStatus = Literal[
+    "intake", "awaiting_clarification", "ready_for_search", "needs_input", "assessment_failed"
+]
 
 
 class HiringRequestData(TypedDict):

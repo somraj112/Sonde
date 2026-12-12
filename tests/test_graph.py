@@ -125,13 +125,16 @@ def test_threads_do_not_leak_state():
     assert graph.get_state(a).values["request"]["location"] == "Texas"
 
 
-def test_injected_assessor_can_produce_questions():
+def test_injected_assessor_can_clear_a_specific_request():
     class ClearAssessor:
         def assess(self, request: HiringRequest) -> RequestAssessment:
             return RequestAssessment(questions=[])
 
     graph = build_graph(clarifier=ClearAssessor())
-    result = graph.invoke({"request": request(role="Engineer", location="Texas")}, config=config())
+    result = graph.invoke(
+        {"request": request(role="Civil Engineer", location="Entire state of Texas")},
+        config=config(),
+    )
     assert result["status"] == "ready_for_search"
 
 

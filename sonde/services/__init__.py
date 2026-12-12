@@ -1,1 +1,1 @@
-"""Server-side API, database and orchestration adapters (planned)."""
+"""Server-side provider adapters; persistence and retrieval follow in later milestones."""

@@ -1,10 +1,10 @@
-# Architecture decisions (initial plan)
+# Architecture decisions
 
 ## Separation of responsibilities
 
 Reflex presents the interface and routes user events to a Python application service. LangGraph owns the workflow and state. The model interprets requests, selects tools and extracts structured evidence; deterministic Python code owns deduplication, counts, salary normalization and statistics. Reports are validated via Pydantic.
 
-## Implemented intake graph (milestone 02)
+## Implemented intake graph (milestones 02–03)
 
 ```mermaid
 flowchart TD
@@ -14,6 +14,7 @@ flowchart TD
     A -->|Questions needed| C[Clarify: interrupt]
     C -->|Command resume with answers| A
     A -->|Unresolved after 3 rounds| N([Needs input])
+    A -->|Provider failure| F([Assessment failed])
 ```
 
 `ScoutState` is a typed dictionary with the following checkpointed channels:
@@ -21,15 +22,23 @@ flowchart TD
 | Channel | Responsibility |
 | --- | --- |
 | `request` | Validated role, location and optional seniority, work mode, currency |
-| `status` | Intake, awaiting clarification, ready for search, or needs input |
+| `status` | Intake, awaiting clarification, ready for search, needs input, or assessment failed |
 | `questions` | Up to three targeted, unique field questions from the latest assessment |
 | `clarification_rounds` | Number of completed clarification rounds (maximum three) |
 | `clarification_history` | Each round's questions, accepted answers and validation issues |
 | `run_notes` | Non-fatal validation issues and unresolved request warnings |
 
-Pydantic validates inputs and assessment results; only plain JSON-safe values enter the checkpoint. `build_graph` accepts an injected `RequestClarifier` and checkpointer. The default `RuleBasedClarifier` is a deliberately limited deterministic stand-in until Groq is connected. `InMemorySaver` enables true pause/resume in one process. A unique thread ID is passed by the caller; cross-thread tests verify isolation. Durable cross-process resumption requires the future PostgreSQL milestone.
+Pydantic validates inputs and assessment results; only plain JSON-safe values enter the checkpoint. `build_graph` accepts an injected `RequestClarifier` and checkpointer. The default `RuleBasedClarifier` is a deliberately limited offline assessor. The CLI can explicitly select `GroqClarifier` for live inference. `InMemorySaver` enables true pause/resume in one process. A unique thread ID is passed by the caller; cross-thread tests verify isolation. Durable cross-process resumption requires the future PostgreSQL milestone.
 
 On interruption, the payload contains the normalized request, round and questions. On resumption, the node validates the answers, updates only requested fields, records the turn, and routes back to assessment. All writes happen after `interrupt()` because the interrupted node re-enters on resume. If the user remains vague, the graph exits without starting retrieval. Ready-for-search currently ends the graph; it will connect to the planning node next.
+
+## Groq assessment (milestone 03)
+
+`sonde.services.groq.GroqClarifier` implements the existing `RequestClarifier` contract using `ChatGroq.with_structured_output(RequestAssessment, method="json_schema", strict=True)`. The default GPT-OSS models support [Groq structured outputs](https://console.groq.com/docs/structured-outputs). A fixed system prompt describes the scope and constraints; the user's field values are serialized to JSON as a separate data message. Pydantic validates the response, including the maximum of three questions and unique, allowed fields. The graph independently requires clarification for missing, vague, or known underspecified role/location values (for example `Engineer` and `Texas`), even if the model asks no questions. A valid targeted model question takes priority over generic wording. Explicitly scoped geographic regions are accepted by this limited guard.
+
+Each assessment attempts the primary model once, with a 20-second client timeout and no SDK retries. A distinct configured fallback receives at most one attempt if a provider or validation error occurs. Authentication and permission failures skip the fallback. The graph records a safe `assessment_failed` status if inference cannot complete, never silently switches to offline rules, and preserves any previously clarified answers. The three-round clarification limit remains enforced; at most four assessments can occur in a run (initial plus three resumed rounds).
+
+The key stays server-side and raw provider exceptions are not written into state or normal warning logs. Automated tests exercise the real Groq SDK request/response path with a mock HTTP transport, not live credentials. Live model availability and semantic performance still require an authenticated smoke test.
 
 ## Proposed full graph
 
