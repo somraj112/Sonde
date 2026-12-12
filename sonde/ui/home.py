@@ -3,6 +3,7 @@
 import reflex as rx
 
 from sonde.agent.state import QuestionData
+from sonde.analytics.models import Frequency
 from sonde.ui.scout import EvidenceLink, InsightCard, Metric, ScoutState
 
 
@@ -157,11 +158,34 @@ def text_list(items: rx.Var[list[str]]) -> rx.Component:
     return rx.el.ul(rx.foreach(items, lambda item: rx.el.li(item)), class_name="scout-text-list")
 
 
-def ranking(title: str, items: rx.Var[list[str]]) -> rx.Component:
+def recommendation_row(item: rx.Var[dict[str, str]]) -> rx.Component:
+    return rx.el.details(
+        rx.el.summary(
+            rx.el.span(item["label"], class_name="scout-muted scout-meta"),
+            rx.el.strong(item["value"]),
+            rx.icon("chevron_down", size=16, aria_hidden=True),
+        ),
+        rx.el.p(item["reason"], class_name="scout-muted"),
+        class_name="scout-recommendation",
+    )
+
+
+def ranking(title: str, items: rx.Var[list[Frequency]]) -> rx.Component:
+    def row(item: rx.Var[Frequency]) -> rx.Component:
+        return rx.el.li(
+            rx.el.div(rx.el.span(item.name), rx.el.strong(item.posting_count)),
+            rx.el.progress(value=item.posting_count, max=items[0].posting_count, aria_hidden=True),
+        )
+
     return rx.el.section(
         rx.el.h3(title),
         rx.cond(
-            items, text_list(items), rx.el.p("No data in this sample.", class_name="scout-muted")
+            items,
+            rx.el.div(
+                rx.el.p("Postings", class_name="scout-muted scout-meta"),
+                rx.el.ol(rx.foreach(items, row), class_name="scout-bars"),
+            ),
+            rx.el.p("No data in this sample.", class_name="scout-muted"),
         ),
     )
 
@@ -192,7 +216,7 @@ def market_brief() -> rx.Component:
         ),
         rx.el.section(
             rx.el.h3("Recommendations"),
-            text_list(ScoutState.recommendations),
+            rx.foreach(ScoutState.recommendations, recommendation_row),
             class_name="scout-brief-section",
         ),
         rx.el.div(

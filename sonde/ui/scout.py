@@ -17,7 +17,7 @@ from sonde.agent.runs import Progress, RunUnavailable
 from sonde.agent.search_models import SearchUnavailable
 from sonde.agent.state import HiringRequest, QuestionData
 from sonde.analytics.brief import MarketBrief
-from sonde.analytics.models import AnalysisUnavailable
+from sonde.analytics.models import AnalysisUnavailable, Frequency
 from sonde.config import get_settings
 from sonde.services.workspace import RunView, Workspace
 
@@ -99,9 +99,9 @@ class ScoutState(rx.State):
     metrics: list[Metric] = []
     summaries: list[str] = []
     insights: list[InsightCard] = []
-    recommendations: list[str] = []
-    employers: list[str] = []
-    skills: list[str] = []
+    recommendations: list[dict[str, str]] = []
+    employers: list[Frequency] = []
+    skills: list[Frequency] = []
     attempts: list[str] = []
     assumptions: list[str] = []
     exchanges: list[str] = []
@@ -180,13 +180,20 @@ class ScoutState(rx.State):
             f"{band.currency} {band.low:,.0f}–{band.high:,.0f} annually" if band else "Unavailable"
         )
         self.recommendations = [
-            f"Title: {recommendation.suggested_title}. {recommendation.title_reason}",
-            f"Salary band: {salary}. {recommendation.salary_reason}",
-            f"Skills: {', '.join(recommendation.top_skills) or 'Unavailable'}. "
-            f"{recommendation.skills_reason}",
+            {
+                "label": "Job title",
+                "value": recommendation.suggested_title,
+                "reason": recommendation.title_reason,
+            },
+            {"label": "Salary band", "value": salary, "reason": recommendation.salary_reason},
+            {
+                "label": "Skills",
+                "value": ", ".join(recommendation.top_skills) or "Unavailable",
+                "reason": recommendation.skills_reason,
+            },
         ]
-        self.employers = [f"{item.name} · {item.posting_count}" for item in demand.top_employers]
-        self.skills = [f"{item.name} · {item.posting_count}" for item in skills.top_skills]
+        self.employers = demand.top_employers
+        self.skills = skills.top_skills
         self.attempts = [
             f"{item['query']['title']} · {item['query']['max_days_old']} days"
             f" · {item['added_count']} unique added"
