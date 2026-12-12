@@ -5,6 +5,7 @@
 !sonde/
 !sonde/**/*.py
 !assets/
+!assets/favicon.ico
 !assets/sonde.css
 !reflex.lock/
 !reflex.lock/bun.lock

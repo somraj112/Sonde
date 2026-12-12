@@ -201,6 +201,18 @@ def test_clear_request_stops_after_enough_unique_postings(provider):
     json.dumps(graph.get_state(cfg).values)
 
 
+@pytest.mark.parametrize("location", ["Banglore", "Banglore, India"])
+def test_banglore_typo_uses_bangalore_for_adzuna(provider, location):
+    client, calls = provider(page(ad(n, title="Software Engineer") for n in range(25)))
+    result, _, _ = run(client, Controller(country=None), "Software Engineer", location)
+
+    assert result["status"] == "retrieval_complete"
+    assert len(calls) == 1
+    assert calls[0].url.path == "/v1/api/jobs/in/search/1"
+    assert calls[0].url.params["where"] == "Bangalore"
+    assert calls[0].url.params["distance"] == "25"
+
+
 def test_low_yield_broadens_twice_deduplicates_and_preserves_geography(provider):
     duplicate = ad(1)
     clone = {**duplicate, "id": "different-id", "redirect_url": "https://example.com/clone"}

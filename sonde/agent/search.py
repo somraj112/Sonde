@@ -59,6 +59,9 @@ def build_plan(request: HiringRequest, draft: SearchPlanDraft) -> SearchPlan:
     explicit_region = bool(_SCOPE_PREFIX.match(location))
     location = _SCOPE_PREFIX.sub("", location).strip()
     parts = [part.strip().casefold() for part in location.split(",")]
+    if not explicit_region and parts in (["banglore"], ["banglore", "india"]):
+        location = "Bangalore"
+        parts = [location.casefold()]
     known = next(
         (
             _COUNTRY_NAMES.get(part) or _LOCATION_HINTS[part]
