@@ -28,7 +28,7 @@ flowchart TD
 | `clarification_history` | Each round's questions, accepted answers and validation issues |
 | `run_notes` | Non-fatal validation issues and unresolved request warnings |
 
-Pydantic validates inputs and assessment results; only plain JSON-safe values enter the checkpoint. `build_graph` accepts an injected `RequestClarifier` and checkpointer. The default `RuleBasedClarifier` is a deliberately limited offline assessor. The CLI can explicitly select `GroqClarifier` for live inference. `InMemorySaver` enables true pause/resume in one process. A unique thread ID is passed by the caller; cross-thread tests verify isolation. Durable cross-process resumption requires the future PostgreSQL milestone.
+Pydantic validates inputs and assessment results; only plain JSON-safe values enter the checkpoint. `build_graph` accepts an injected `RequestClarifier` and checkpointer. The default `RuleBasedClarifier` is a deliberately limited offline assessor. The CLI can explicitly select `GroqClarifier` for live inference. A unique thread ID is passed by the caller; cross-thread tests verify isolation. `InMemorySaver` enables pause and resume in one process, and PostgreSQL supports durable resumption.
 
 On interruption, the payload contains the normalized request, round and questions. On resumption, the node validates the answers, updates only requested fields, records the turn, and routes back to assessment. All writes happen after `interrupt()` because the interrupted node re-enters on resume. If the user remains vague, the graph exits without starting retrieval. Ready-for-search ends the intake-only graph; when retrieval is enabled it routes to the planning node.
 
@@ -101,6 +101,20 @@ count and optional brief in JSON and Markdown. If the archive write fails after
 checkpointing, resuming the run can archive the existing terminal state. History and
 report reads query the run table directly. Calls made without a database use the
 existing in-memory checkpointer.
+
+## Scout Workspace (milestone 07)
+
+The CLI and Reflex use the same `ScoutRun` service to start, resume, and archive a
+workflow. Reflex runs the blocking graph in a worker thread. The workspace uses
+LangGraph node updates for progress and reads the persisted checkpoint for pending
+questions. Answers include the interrupt ID so an old form cannot answer a new
+round. The per-run lock serializes mutations across processes.
+
+A random per-browser workspace key scopes every web history lookup, report read,
+and resume. Browser storage retains the workspace key and selected run ID, while
+PostgreSQL retains questions and results. Legacy CLI runs have no workspace key
+and remain accessible through the local CLI. The dashboard sends a presentation
+view of the validated brief to the browser. The raw checkpoint stays server-side.
 
 ## Full graph
 

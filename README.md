@@ -4,7 +4,7 @@
 
 Sonde is a human-in-the-loop AI agent designed to turn a hiring request into an evidence-backed market brief using real job postings. It aims to help hiring teams understand demand, compensation, requested skills and hiring outlook.
 
-> Project status: the CLI supports market briefs, clarification, Adzuna retrieval, batched Groq extraction, and PostgreSQL storage. Dashboard integration and deployment are planned.
+> Project status: Sonde runs in the CLI and a local Reflex workspace. Both use the same agent for clarification, Adzuna retrieval, batched Groq extraction, and PostgreSQL storage. Hosted deployment is planned.
 
 ## Planned architecture
 
@@ -29,7 +29,24 @@ uv run reflex run
 
 The first successful `uv sync` creates `uv.lock`; commit the lockfile to pin the resolved dependency set.
 
-Open `http://localhost:3000`. The development preview does not require live API keys. For later features, populate `.env` with your own Groq, Adzuna and PostgreSQL credentials. Never commit `.env` or the assessment document.
+Open `http://localhost:3000`. Set the Groq, Adzuna and direct PostgreSQL credentials in your ignored `.env` to run a scout through the workspace. Never commit `.env` or the assessment document.
+
+### Use the Scout Workspace
+
+1. Start a scout with a role and location. Optional preferences are available below them.
+2. If Sonde asks for clarification, answer the questions and select **Continue scout**.
+   You can refresh at this point or select the paused entry from **Run history**.
+3. Open a finished brief in history to see its evidence links, search attempts, and
+   limitations. Use **Download JSON** or **Download Markdown** to save a copy.
+
+Use the same browser profile and origin to reopen your workspace after refresh or a
+server restart. Clearing browser storage removes access to that workspace from the
+browser. The local CLI can still inspect saved runs by ID, including runs started
+before the dashboard existed.
+
+The dashboard is intended for local use. Before hosting it, add authorization and
+request limits for live scouting. The browser workspace key scopes history but does
+not establish a signed-in identity or control provider usage.
 
 ### Try the intake graph (no credentials needed)
 
@@ -162,7 +179,8 @@ docs/              Architecture and deployment notes
 - [x] Adzuna tool calling, filtering, deduplication and bounded search retries
 - [x] Batch analysis, evidence-backed structured reports and exports
 - [x] PostgreSQL checkpoints, saved reports and search history
-- [ ] Dashboard integration and deployment
+- [x] Reflex workspace, clarification, report evidence and run history
+- [ ] Hosted deployment
 - [ ] Edge-case tests, two genuine sample runs and walkthrough
 
 ## Known limitations

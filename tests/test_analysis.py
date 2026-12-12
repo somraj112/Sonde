@@ -4,7 +4,7 @@ import json
 import os
 import sys
 from datetime import date
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from langgraph.types import Command
@@ -371,15 +371,16 @@ def test_report_contains_clarification_exchange_after_resume():
 
 def test_cli_exports_matching_json_and_markdown(tmp_path, monkeypatch, capsys):
     from sonde.agent import __main__ as cli
+    from sonde.agent import runs
     from sonde.agent.clarification import RuleBasedClarifier
     from sonde.config import Settings
 
     rows = [job(n) for n in range(25)]
     monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None))
-    monkeypatch.setattr(cli, "GroqClarifier", lambda settings: RuleBasedClarifier())
-    monkeypatch.setattr(cli, "GroqSearchController", lambda settings: Controller())
-    monkeypatch.setattr(cli, "AdzunaClient", lambda settings: Jobs(rows))
-    monkeypatch.setattr(cli, "GroqMarketExtractor", lambda settings: Extractor())
+    monkeypatch.setattr(runs, "GroqClarifier", lambda settings: RuleBasedClarifier())
+    monkeypatch.setattr(runs, "GroqSearchController", lambda settings: Controller())
+    monkeypatch.setattr(runs, "AdzunaClient", lambda settings: Jobs(rows))
+    monkeypatch.setattr(runs, "GroqMarketExtractor", lambda settings: Extractor())
     monkeypatch.setattr(
         sys,
         "argv",
@@ -416,6 +417,7 @@ def test_validated_brief_rejects_mismatched_support_counts():
 @pytest.mark.parametrize("prefer_unpooled", [True, False], ids=["unpooled", "direct-fallback"])
 def test_postgres_cli_resumes_and_archives_report(prefer_unpooled, monkeypatch, capsys):
     from sonde.agent import __main__ as cli
+    from sonde.agent import runs
     from sonde.agent.clarification import RuleBasedClarifier
     from sonde.config import Settings
 
@@ -431,10 +433,10 @@ def test_postgres_cli_resumes_and_archives_report(prefer_unpooled, monkeypatch, 
         database_url_unpooled=database_url if prefer_unpooled else "",
     )
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
-    monkeypatch.setattr(cli, "GroqClarifier", lambda settings: RuleBasedClarifier())
-    monkeypatch.setattr(cli, "GroqSearchController", lambda settings: Controller())
-    monkeypatch.setattr(cli, "AdzunaClient", lambda settings: jobs)
-    monkeypatch.setattr(cli, "GroqMarketExtractor", lambda settings: Extractor())
+    monkeypatch.setattr(runs, "GroqClarifier", lambda settings: RuleBasedClarifier())
+    monkeypatch.setattr(runs, "GroqSearchController", lambda settings: Controller())
+    monkeypatch.setattr(runs, "AdzunaClient", lambda settings: jobs)
+    monkeypatch.setattr(runs, "GroqMarketExtractor", lambda settings: Extractor())
 
     def invoke(*args):
         monkeypatch.setattr(sys, "argv", ["sonde.agent", *args])
@@ -475,3 +477,59 @@ def test_postgres_cli_resumes_and_archives_report(prefer_unpooled, monkeypatch, 
         saved = store.report(UUID(thread_id))
     assert saved is not None
     assert output.rstrip() == render_markdown(MarketBrief.model_validate(saved["report"])).rstrip()
+
+
+def test_workspace_reopens_and_resumes_only_its_own_run(monkeypatch):
+    from sonde.agent import runs
+    from sonde.agent.clarification import RuleBasedClarifier
+    from sonde.agent.runs import RunUnavailable
+    from sonde.config import Settings
+    from sonde.services.workspace import Workspace
+
+    database_url = os.getenv("SONDE_TEST_DATABASE_URL")
+    if not database_url:
+        pytest.skip("Set SONDE_TEST_DATABASE_URL to a disposable PostgreSQL database")
+    jobs = Jobs([job(n) for n in range(25)])
+    monkeypatch.setattr(runs, "GroqClarifier", lambda settings: RuleBasedClarifier())
+    monkeypatch.setattr(runs, "GroqSearchController", lambda settings: Controller())
+    monkeypatch.setattr(runs, "AdzunaClient", lambda settings: jobs)
+    monkeypatch.setattr(runs, "GroqMarketExtractor", lambda settings: Extractor())
+
+    settings = Settings(_env_file=None, database_url_unpooled=database_url)
+    owner, stranger, run_id = uuid4(), uuid4(), uuid4()
+    stages = []
+    workspace = Workspace(settings, owner)
+    paused = workspace.start(
+        run_id, HiringRequest(role="Engineer", location="Bangalore"), stages.append
+    )
+    assert paused.status == "awaiting_clarification"
+    assert paused.questions[0]["field"] == "role"
+    assert not jobs.calls
+    with pytest.raises(RunUnavailable, match="already exists"):
+        workspace.start(run_id, HiringRequest(role="Engineer"), stages.append)
+    assert not jobs.calls
+
+    other = Workspace(settings, stranger)
+    assert other.history() == []
+    with pytest.raises(RunUnavailable, match="could not be found"):
+        other.open(run_id)
+    with pytest.raises(RunUnavailable, match="could not be found"):
+        other.resume(run_id, paused.interrupt_id, {"role": "Data Analyst"}, stages.append)
+
+    refreshed = Workspace(settings, owner)
+    assert refreshed.open(run_id).questions == paused.questions
+    assert refreshed.history()[0]["status"] == "awaiting_clarification"
+    finished = refreshed.resume(
+        run_id, paused.interrupt_id, {"role": "Data Analyst"}, stages.append
+    )
+    assert finished.status == "report_complete"
+    assert finished.report is not None
+    assert finished.markdown == render_markdown(finished.report)
+    assert refreshed.history()[0]["id"] == str(run_id)
+    assert refreshed.history()[0]["status"] == "report_complete"
+    assert refreshed.open(run_id).report == finished.report
+    with pytest.raises(RunUnavailable, match="questions have changed"):
+        refreshed.resume(run_id, paused.interrupt_id, {"role": "Data Analyst"}, stages.append)
+    assert len(jobs.calls) == 1
+    assert "Searching job postings" in stages
+    assert "Analysing posting evidence" in stages

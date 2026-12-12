@@ -1,4 +1,4 @@
-"""PostgreSQL storage for graph checkpoints and the CLI's durable run records."""
+"""PostgreSQL storage for graph checkpoints and durable run records."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -47,6 +47,14 @@ class RunStore:
                 CREATE INDEX IF NOT EXISTS sonde_runs_started_idx
                 ON sonde_runs (started_at DESC, thread_id DESC)
             """)
+            self.connection.execute("""
+                ALTER TABLE sonde_runs ADD COLUMN IF NOT EXISTS workspace_id uuid
+            """)
+            self.connection.execute("""
+                CREATE INDEX IF NOT EXISTS sonde_runs_workspace_idx
+                ON sonde_runs (workspace_id, started_at DESC, thread_id DESC)
+                WHERE workspace_id IS NOT NULL
+            """)
         finally:
             self.connection.execute("SELECT pg_advisory_unlock(41401, 6)")
 
@@ -67,10 +75,29 @@ class RunStore:
                     (str(thread_id),),
                 )
 
-    def start(self, thread_id: UUID, mode: str, request: HiringRequestData) -> None:
+    def start(
+        self,
+        thread_id: UUID,
+        mode: str,
+        request: HiringRequestData,
+        *,
+        workspace_id: UUID | None = None,
+    ) -> None:
         self.connection.execute(
-            "INSERT INTO sonde_runs (thread_id, mode, request) VALUES (%s, %s, %s)",
-            (thread_id, mode, Jsonb(request)),
+            """
+            INSERT INTO sonde_runs (thread_id, mode, request, workspace_id)
+            VALUES (%s, %s, %s, %s)
+            """,
+            (thread_id, mode, Jsonb(request), workspace_id),
+        )
+
+    def pause(self, thread_id: UUID, request: HiringRequestData) -> None:
+        self.connection.execute(
+            """
+            UPDATE sonde_runs SET status = 'awaiting_clarification', request = %s
+            WHERE thread_id = %s AND completed_at IS NULL
+            """,
+            (Jsonb(request), thread_id),
         )
 
     def mode(self, thread_id: UUID) -> str | None:
@@ -101,14 +128,29 @@ class RunStore:
             ),
         )
 
-    def history(self) -> list[DictRow]:
-        return self.connection.execute("""
+    def workspace_run(self, thread_id: UUID, workspace_id: UUID) -> DictRow | None:
+        return self.connection.execute(
+            """
+            SELECT status, request, completed_at FROM sonde_runs
+            WHERE thread_id = %s AND workspace_id = %s
+            """,
+            (thread_id, workspace_id),
+        ).fetchone()
+
+    def history(self, workspace_id: UUID | None = None) -> list[DictRow]:
+        scope = "WHERE workspace_id = %s" if workspace_id is not None else ""
+        params = (workspace_id,) if workspace_id is not None else ()
+        return self.connection.execute(
+            f"""
             SELECT thread_id, mode, started_at, completed_at, status, request,
                    search_attempts, postings_count, report IS NOT NULL AS has_report
             FROM sonde_runs
+            {scope}
             ORDER BY started_at DESC, thread_id DESC
             LIMIT 50
-        """).fetchall()
+        """,
+            params,
+        ).fetchall()
 
     def report(self, thread_id: UUID) -> DictRow | None:
         return self.connection.execute(

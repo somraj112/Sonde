@@ -6,23 +6,16 @@ from contextlib import nullcontext
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from langgraph.types import Command
 from psycopg import Error as PostgresError
 from pydantic import ValidationError
 
-from sonde.agent.analysis import AnalysisWorkflow
 from sonde.agent.clarification import AssessmentUnavailable
-from sonde.agent.graph import build_graph
 from sonde.agent.persistence import PooledConnectionError, RunStore, open_store
-from sonde.agent.search import SearchWorkflow
+from sonde.agent.runs import RunUnavailable, ScoutRun, create_graph
 from sonde.agent.search_models import SearchUnavailable
 from sonde.agent.state import HiringRequest
 from sonde.analytics.models import AnalysisUnavailable
 from sonde.config import Settings, get_settings
-from sonde.services.adzuna import AdzunaClient
-from sonde.services.groq import GroqClarifier
-from sonde.services.groq_analysis import GroqMarketExtractor
-from sonde.services.groq_search import GroqSearchController
 
 
 def main() -> int:
@@ -68,8 +61,7 @@ def main() -> int:
     except ValidationError:
         parser.error("Invalid hiring request or environment configuration.")
 
-    # The run store uses session advisory locks, which require a direct connection.
-    database_url = settings.database_url_unpooled or settings.database_url
+    database_url = settings.checkpoint_url
     if (args.resume or args.history or args.show_report) and database_url is None:
         parser.error("Set DATABASE_URL_UNPOOLED or a direct DATABASE_URL to use saved runs.")
     try:
@@ -132,37 +124,19 @@ def run(
         if output_dir.exists() and not output_dir.is_dir():
             parser.error("Output path is not a directory.")
     try:
-        clarifier = GroqClarifier(settings) if mode != "intake" else None
-        search = (
-            SearchWorkflow(GroqSearchController(settings), AdzunaClient(settings))
-            if search_enabled
-            else None
-        )
-        analysis = AnalysisWorkflow(GroqMarketExtractor(settings)) if report_enabled else None
-    except (AssessmentUnavailable, SearchUnavailable, AnalysisUnavailable) as exc:
+        workflow = ScoutRun(create_graph(settings, mode, store), thread_id, store)
+        if args.resume:
+            result = workflow.saved()
+            workflow.archive(result)
+        else:
+            if store:
+                print(f"Run ID: {thread_id}", flush=True)
+            result = workflow.start(request, mode)
+    except (AssessmentUnavailable, SearchUnavailable, AnalysisUnavailable, RunUnavailable) as exc:
         parser.error(str(exc))
-
-    graph = build_graph(
-        clarifier=clarifier,
-        search=search,
-        analysis=analysis,
-        checkpointer=store.checkpointer if store else None,
-    )
-    config = {"configurable": {"thread_id": str(thread_id)}}
-    if args.resume:
-        snapshot = graph.get_state(config)
-        if not snapshot.values or (snapshot.next and not snapshot.interrupts):
-            parser.error("This run has no saved clarification or terminal result.")
-        result = dict(snapshot.values)
-        if snapshot.interrupts:
-            result["__interrupt__"] = snapshot.interrupts
-    else:
-        if store:
-            store.start(thread_id, mode, request.to_data())
-            print(f"Run ID: {thread_id}", flush=True)
-        result = graph.invoke({"request": request.to_data()}, config=config, durability="sync")
     while result.get("__interrupt__"):
-        payload = result["__interrupt__"][0].value
+        question_set = result["__interrupt__"][0]
+        payload = question_set.value
         print(f"\nClarification round {payload['round']}")
         try:
             answers = {
@@ -175,9 +149,7 @@ def run(
             else:
                 print("\nStopped before retrieval; no market report generated.")
             return 1
-        result = graph.invoke(Command(resume=answers), config=config, durability="sync")
-    if store:
-        store.complete(thread_id, result)
+        result = workflow.resume(question_set.id, answers)
     if report_enabled and result.get("report") is not None:
         print(f"\nMarket brief status: {result['status']}\n")
         print(result["report_markdown"])

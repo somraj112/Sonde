@@ -39,6 +39,11 @@ class Settings(BaseSettings):
             return None
         return value
 
+    @property
+    def checkpoint_url(self) -> SecretStr | None:
+        """Prefer a direct connection for PostgreSQL session advisory locks."""
+        return self.database_url_unpooled or self.database_url
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
