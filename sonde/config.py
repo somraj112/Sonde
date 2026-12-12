@@ -22,9 +22,15 @@ class Settings(BaseSettings):
     adzuna_app_id: str | None = None
     adzuna_app_key: SecretStr | None = None
     database_url: SecretStr | None = None
+    database_url_unpooled: SecretStr | None = None
 
     @field_validator(
-        "groq_api_key", "adzuna_app_id", "adzuna_app_key", "database_url", mode="before"
+        "groq_api_key",
+        "adzuna_app_id",
+        "adzuna_app_key",
+        "database_url",
+        "database_url_unpooled",
+        mode="before",
     )
     @classmethod
     def empty_to_none(cls, value: object) -> object:

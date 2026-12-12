@@ -55,6 +55,8 @@ def failure(code: int) -> tuple[int, dict]:
 @pytest.fixture
 def provider(monkeypatch):
     """Intercept every HTTP request, while retaining the SDK's actual response parsing."""
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setenv("DATABASE_URL_UNPOOLED", "")
     clients = []
     async_clients = []
 

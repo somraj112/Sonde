@@ -4,7 +4,7 @@
 
 Sonde is a human-in-the-loop AI agent designed to turn a hiring request into an evidence-backed market brief using real job postings. It aims to help hiring teams understand demand, compensation, requested skills and hiring outlook.
 
-> Project status: end-to-end CLI market briefs implemented, including clarification, real Adzuna retrieval, batched Groq extraction and deterministic statistics. Persistent storage, dashboard integration and deployment follow in later milestones.
+> Project status: the CLI supports market briefs, clarification, Adzuna retrieval, batched Groq extraction, and PostgreSQL storage. Dashboard integration and deployment are planned.
 
 ## Planned architecture
 
@@ -99,12 +99,47 @@ Pay is compared in local currency only. Explicit text amounts or non-predicted c
 
 Confidence is relative to the observed sample: High at 25+ supporting ads and 70%+ coverage, Medium at 10+ and 35%+, Low otherwise. These thresholds are conservative heuristics, not population-level confidence intervals. Hiring outlook uses limited demand-pressure signals, always Low confidence: neither candidate supply nor time-to-fill is known.
 
+### Resume a run and view saved reports
+
+Set `DATABASE_URL` in the ignored `.env` file to a direct PostgreSQL connection string
+for a Sonde database. If you linked the project with the Neon CLI, Sonde uses the
+`DATABASE_URL_UNPOOLED` entry it provides for migrations and session advisory locks.
+If you set only `DATABASE_URL`, it must be a direct connection. Sonde rejects recognized
+Neon transaction-pooler endpoints before connecting.
+Use TLS for a hosted instance. The first run creates LangGraph's
+checkpoint tables and the `sonde_runs` table, so the database role needs permission to
+create tables and indexes in its schema. When both URLs are blank, runs use in-memory checkpoints.
+
+```bash
+# The CLI prints a run ID. Press Ctrl+C at a clarification prompt to pause.
+uv run python -m sonde.agent --role Engineer --location Bangalore
+uv run python -m sonde.agent --resume <run-id>
+
+uv run python -m sonde.agent --history
+uv run python -m sonde.agent --show-report <report-run-id>
+```
+
+Resume uses the original mode and saved request. Live runs still need their provider
+credentials when resumed. History lists the 50 newest runs and shows the final request,
+outcome, sample count and search attempts when the run finishes. An unset completion time
+means there is no archived result yet. Complete and partial briefs are stored as JSON and
+Markdown. Each run has one history row, so reopening a completed run does not duplicate
+it or repeat provider calls. A completed CLI report can also be re-exported via
+`--resume <run-id> --output-dir <new-directory>`.
+
+Checkpoints can contain hiring requests, clarification answers and job snippets. Restrict
+database access accordingly. Restart recovery is supported at a clarification prompt.
+
 ### Quality checks
 
 ```bash
 uv run ruff check .
 uv run pytest
 ```
+
+Set `SONDE_TEST_DATABASE_URL` to a disposable PostgreSQL database to include the database
+integration test. The test creates checkpoint tables and writes a test run with simulated
+provider responses.
 
 ## Repository layout
 
@@ -126,9 +161,10 @@ docs/              Architecture and deployment notes
 - [x] Groq-backed assessment and structured model outputs
 - [x] Adzuna tool calling, filtering, deduplication and bounded search retries
 - [x] Batch analysis, evidence-backed structured reports and exports
-- [ ] PostgreSQL persistence, dashboard integration and deployment
+- [x] PostgreSQL checkpoints, saved reports and search history
+- [ ] Dashboard integration and deployment
 - [ ] Edge-case tests, two genuine sample runs and walkthrough
 
 ## Known limitations
 
-The intake graph uses an in-memory checkpointer. Offline mode uses conservative rules for ambiguous titles/locations; live mode requires a valid Groq key and access to the configured models. With `--search` it gathers live postings; with `--report` it generates a structured market brief. It does not yet connect to a database. Market coverage, geographic precision, and title relevance are limited to the provider and current filtering policy. Free infrastructure and model quotas can limit retrieval and extraction throughput. Missing or truncated pay and skill evidence can make some recommendations unavailable.
+Offline mode uses conservative rules for ambiguous titles and locations. Live mode requires a valid Groq key and access to the configured models. Market coverage, geographic precision, and title relevance are limited to the provider and current filtering policy. Free infrastructure and model quotas can limit retrieval and extraction throughput. Missing or truncated pay and skill evidence can make some recommendations unavailable.

@@ -85,7 +85,24 @@ Confidence thresholds: High requires >=25 supporting distinct ads and >=70% evid
 
 `MarketBrief` is validated with Pydantic, including evidence IDs and support counts, then rendered deterministically into both JSON and readable Markdown; this avoids a final LLM hallucinating metrics. Actual data is attributed to [The Adzuna API](https://www.adzuna.co.uk/) with traceable source links. Raw snippets and API credentials are not exported. See the README for limitations and provider terms.
 
-## Proposed full graph
+## PostgreSQL persistence (milestone 06)
+
+The CLI opens a direct PostgreSQL connection using `DATABASE_URL_UNPOOLED` when set
+or `DATABASE_URL` otherwise, and compiles
+the graph with LangGraph's `PostgresSaver`. Each run has a UUID used as both the
+checkpoint thread ID and the primary key in `sonde_runs`. New runs record their mode
+and initial request before invoking the graph. Resumes load the saved mode and latest
+interrupt and pass answers to the same thread. A per-run advisory lock prevents two
+CLI processes from advancing the same thread concurrently.
+
+Graph steps use synchronous checkpoint durability. Once the graph reaches a terminal
+state, one idempotent update archives the final request, status, search attempts, posting
+count and optional brief in JSON and Markdown. If the archive write fails after
+checkpointing, resuming the run can archive the existing terminal state. History and
+report reads query the run table directly. Calls made without a database use the
+existing in-memory checkpointer.
+
+## Full graph
 
 ```mermaid
 flowchart TD
@@ -103,7 +120,7 @@ flowchart TD
     J --> K[Validate and render market brief]
 ```
 
-The clarification node uses `interrupt()` and the caller resumes the same `thread_id` using `Command(resume=...)`. Search broadening is limited to two retries. A PostgreSQL checkpointer is planned for deployment, with an in-memory alternative for isolated tests.
+The clarification node uses `interrupt()` and the caller resumes the same `thread_id` using `Command(resume=...)`. Search broadening is limited to two retries.
 
 ## Deployment plan
 

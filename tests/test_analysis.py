@@ -1,8 +1,10 @@
 """Grounding, salary normalization, large-batch aggregation and full graph briefs."""
 
 import json
+import os
 import sys
 from datetime import date
+from uuid import UUID
 
 import pytest
 from langgraph.types import Command
@@ -409,3 +411,67 @@ def test_validated_brief_rejects_mismatched_support_counts():
     report["insights"][0]["supporting_postings"] = 900
     with pytest.raises(ValidationError, match="supporting evidence"):
         MarketBrief.model_validate(report)
+
+
+@pytest.mark.parametrize("prefer_unpooled", [True, False], ids=["unpooled", "direct-fallback"])
+def test_postgres_cli_resumes_and_archives_report(prefer_unpooled, monkeypatch, capsys):
+    from sonde.agent import __main__ as cli
+    from sonde.agent.clarification import RuleBasedClarifier
+    from sonde.config import Settings
+
+    database_url = os.getenv("SONDE_TEST_DATABASE_URL")
+    if not database_url:
+        pytest.skip("Set SONDE_TEST_DATABASE_URL to a disposable PostgreSQL database")
+    jobs = Jobs([job(n) for n in range(25)])
+    settings = Settings(
+        _env_file=None,
+        database_url=(
+            "host=ep-example-pooler.us-east-2.aws.neon.tech" if prefer_unpooled else database_url
+        ),
+        database_url_unpooled=database_url if prefer_unpooled else "",
+    )
+    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli, "GroqClarifier", lambda settings: RuleBasedClarifier())
+    monkeypatch.setattr(cli, "GroqSearchController", lambda settings: Controller())
+    monkeypatch.setattr(cli, "AdzunaClient", lambda settings: jobs)
+    monkeypatch.setattr(cli, "GroqMarketExtractor", lambda settings: Extractor())
+
+    def invoke(*args):
+        monkeypatch.setattr(sys, "argv", ["sonde.agent", *args])
+        code = cli.main()
+        return code, capsys.readouterr().out
+
+    def stop(prompt):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", stop)
+    code, output = invoke("--report", "--role", "Engineer", "--location", "Bangalore")
+    assert code == 1
+    thread_id = output.splitlines()[0].removeprefix("Run ID: ")
+    assert f"--resume {thread_id}" in output
+    assert not jobs.calls
+
+    monkeypatch.setattr("builtins.input", lambda prompt: "Data Analyst")
+    code, output = invoke("--resume", thread_id)
+    assert code == 0
+    assert "report_complete" in output
+    assert len(jobs.calls) == 1
+
+    code, _ = invoke("--resume", thread_id)
+    assert code == 0
+    assert len(jobs.calls) == 1
+    _, output = invoke("--history")
+    rows = [row for row in json.loads(output) if row["thread_id"] == thread_id]
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["request"]["role"] == "Data Analyst"
+    assert row["status"] == "report_complete"
+    assert row["postings_count"] == 25
+    assert row["has_report"]
+    assert row["search_attempts"][0]["added_count"] == 25
+    _, output = invoke("--show-report", thread_id)
+    assert len(jobs.calls) == 1
+    with cli.open_store(database_url) as store:
+        saved = store.report(UUID(thread_id))
+    assert saved is not None
+    assert output.rstrip() == render_markdown(MarketBrief.model_validate(saved["report"])).rstrip()
