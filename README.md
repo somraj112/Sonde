@@ -44,8 +44,8 @@ server restart. Clearing browser storage removes access to that workspace from t
 browser. The local CLI can still inspect saved runs by ID, including runs started
 before the dashboard existed.
 
-The local workspace opens without a passcode. A hosted demo requires a shared
-passcode and enforces a daily budget for live starts and clarification submissions.
+Visitors can open the hosted demo directly. Live scout starts and clarification
+submissions count toward a shared daily budget of eight actions by default.
 
 ### Try the intake graph (no credentials needed)
 

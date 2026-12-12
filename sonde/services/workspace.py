@@ -52,7 +52,7 @@ class Workspace:
         return ScoutRun(create_graph(self.settings, "report", store), thread_id, store)
 
     def _reserve_action(self, store: RunStore) -> None:
-        if self.settings.protected_workspace and not store.reserve_demo_action(
+        if self.settings.sonde_hosted and not store.reserve_demo_action(
             self.settings.sonde_demo_actions_per_day
         ):
             raise RunUnavailable(

@@ -537,12 +537,24 @@ def test_workspace_reopens_and_resumes_only_its_own_run(monkeypatch):
 
 def test_hosted_action_budget_is_enforced_by_postgres():
     from sonde.agent.persistence import open_store
+    from sonde.agent.runs import RunUnavailable
+    from sonde.config import Settings
+    from sonde.services.workspace import Workspace
 
     database_url = os.getenv("SONDE_TEST_DATABASE_URL")
     if not database_url:
         pytest.skip("Set SONDE_TEST_DATABASE_URL to a disposable PostgreSQL database")
+    settings = Settings(
+        _env_file=None,
+        database_url_unpooled=database_url,
+        sonde_hosted=True,
+        sonde_demo_actions_per_day=2,
+    )
+    first = Workspace(settings, uuid4())
+    second = Workspace(settings, uuid4())
     with open_store(database_url) as store, store.connection.transaction(force_rollback=True):
         store.connection.execute("DELETE FROM sonde_demo_usage")
-        assert store.reserve_demo_action(2)
-        assert store.reserve_demo_action(2)
-        assert not store.reserve_demo_action(2)
+        first._reserve_action(store)
+        second._reserve_action(store)
+        with pytest.raises(RunUnavailable, match="live run limit"):
+            first._reserve_action(store)

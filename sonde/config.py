@@ -24,7 +24,6 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     database_url_unpooled: SecretStr | None = None
     sonde_hosted: bool = False
-    sonde_demo_passcode: SecretStr | None = None
     sonde_demo_actions_per_day: int = Field(default=8, ge=1, le=100)
     sonde_adzuna_calls_per_run: int = Field(default=3, ge=1, le=3)
 
@@ -34,7 +33,6 @@ class Settings(BaseSettings):
         "adzuna_app_key",
         "database_url",
         "database_url_unpooled",
-        "sonde_demo_passcode",
         mode="before",
     )
     @classmethod
@@ -48,10 +46,6 @@ class Settings(BaseSettings):
     def checkpoint_url(self) -> SecretStr | None:
         """Prefer a direct connection for PostgreSQL session advisory locks."""
         return self.database_url_unpooled or self.database_url
-
-    @property
-    def protected_workspace(self) -> bool:
-        return self.sonde_hosted or self.sonde_demo_passcode is not None
 
 
 @lru_cache(maxsize=1)
