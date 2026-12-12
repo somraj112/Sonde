@@ -32,7 +32,7 @@ ENV PATH="/opt/venv/bin:$PATH" \
     __REFLEX_SKIP_COMPILE=true \
     __REFLEX_MOUNT_FRONTEND_COMPILED_APP=true \
     PORT=10000 \
-    SONDE_ADZUNA_CALLS_PER_RUN=1
+    SONDE_ADZUNA_CALLS_PER_RUN=2
 
 RUN useradd --create-home --uid 10001 sonde && mkdir /app && chown sonde:sonde /app
 WORKDIR /app

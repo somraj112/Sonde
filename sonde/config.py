@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     database_url_unpooled: SecretStr | None = None
     sonde_hosted: bool = False
-    sonde_demo_actions_per_day: int = Field(default=8, ge=1, le=100)
+    sonde_demo_actions_per_day: int = Field(default=16, ge=1, le=100)
     sonde_adzuna_calls_per_run: int = Field(default=3, ge=1, le=3)
 
     @field_validator(

@@ -45,7 +45,7 @@ browser. The local CLI can still inspect saved runs by ID, including runs starte
 before the dashboard existed.
 
 Visitors can open the hosted demo directly. Live scout starts and clarification
-submissions count toward a shared daily budget of eight actions by default.
+submissions count toward a shared daily budget of 16 actions by default. The Docker demo allows up to two Adzuna calls per scout.
 
 ### Try the intake graph (no credentials needed)
 
