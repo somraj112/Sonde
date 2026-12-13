@@ -166,7 +166,7 @@ sonde/             Reflex entry point and server-side Python package
   services/        Groq inference and Adzuna retrieval adapters
   analytics/       Grounded extraction, salary normalization and brief rendering
 tests/             Automated tests
-samples/           Reproducible live-run artifacts (planned)
+samples/           Two recorded runs with JSON and Markdown briefs
 docs/              Architecture and deployment notes
 ```
 

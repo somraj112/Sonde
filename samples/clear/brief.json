@@ -1,0 +1,707 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2026-12-12",
+  "request": {
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null
+  },
+  "summary": [
+    "Sonde retrieved 49 deduplicated postings for Data Analyst in Bangalore; this is observed demand, not a census.",
+    "49 postings were analysed for skills; 1 contained comparable pay.",
+    "Directional hiring outlook is hard to fill, based on observed demand rather than measured talent supply."
+  ],
+  "metrics": {
+    "demand": {
+      "unique_postings": 49,
+      "dated_postings": 49,
+      "recent_14_days": 33,
+      "recent_posting_ids": [
+        "5982438950",
+        "5983333533",
+        "5983734064",
+        "5984919007",
+        "5985833675",
+        "5986177203",
+        "5986479610",
+        "5987233012",
+        "5987239980",
+        "5987462482",
+        "5987835937",
+        "5988271203",
+        "5988869388",
+        "5988869393",
+        "5989783492",
+        "5989786317",
+        "5990723811",
+        "5991319463",
+        "5993356835",
+        "5993508417",
+        "5993596793",
+        "5994548741",
+        "5995666089",
+        "5996252513",
+        "5996255177",
+        "5996767200",
+        "5996926719",
+        "5997996462",
+        "6000804540",
+        "6000805227",
+        "6000805333",
+        "6001429083",
+        "6001461608"
+      ],
+      "named_employer_postings": 49,
+      "distinct_employers": 44,
+      "top_employers": [
+        {
+          "name": "Eurofins GSC IT DC",
+          "posting_count": 3,
+          "posting_ids": [
+            "5969568911",
+            "5988869388",
+            "5988869393"
+          ]
+        },
+        {
+          "name": "Euromonitor",
+          "posting_count": 2,
+          "posting_ids": [
+            "5986177203",
+            "5993356835"
+          ]
+        },
+        {
+          "name": "HyrHub",
+          "posting_count": 2,
+          "posting_ids": [
+            "5963084588",
+            "5964494066"
+          ]
+        },
+        {
+          "name": "Smiths Detection",
+          "posting_count": 2,
+          "posting_ids": [
+            "5983734064",
+            "5996767200"
+          ]
+        },
+        {
+          "name": "3M",
+          "posting_count": 1,
+          "posting_ids": [
+            "5972595057"
+          ]
+        }
+      ],
+      "top_titles": [
+        {
+          "name": "Data Analyst",
+          "posting_count": 13,
+          "posting_ids": [
+            "5964774530",
+            "5969568911",
+            "5972370915",
+            "5972408749",
+            "5979238099",
+            "5982438950",
+            "5983734064",
+            "5987239980",
+            "5989783492",
+            "5995666089",
+            "6000804540",
+            "6000805227",
+            "6001461608"
+          ]
+        },
+        {
+          "name": "Senior Data Analyst",
+          "posting_count": 7,
+          "posting_ids": [
+            "5970531286",
+            "5987462482",
+            "5988869393",
+            "5990723811",
+            "5994548741",
+            "5996767200",
+            "5997996462"
+          ]
+        },
+        {
+          "name": "Data Management Analyst",
+          "posting_count": 2,
+          "posting_ids": [
+            "5987835937",
+            "5989786317"
+          ]
+        },
+        {
+          "name": "(Senior) Data Analyst",
+          "posting_count": 1,
+          "posting_ids": [
+            "5986177203"
+          ]
+        },
+        {
+          "name": "AI Data Analyst",
+          "posting_count": 1,
+          "posting_ids": [
+            "5973111570"
+          ]
+        }
+      ],
+      "first_query_provider_total": 65
+    },
+    "compensation": {
+      "currency": "INR",
+      "period": "annualized",
+      "disclosed_postings": 7,
+      "disclosure_percent": 14.3,
+      "predicted_postings": 0,
+      "comparable_postings": 1,
+      "comparable_posting_ids": [
+        "5989786317"
+      ],
+      "annualized_values": [
+        {
+          "posting_id": "5989786317",
+          "annualized_midpoint": 1500000.0,
+          "source_period": "year",
+          "basis": "explicit_text"
+        }
+      ],
+      "disclosed_posting_ids": [
+        "5963084588",
+        "5964494066",
+        "5967974292",
+        "5987233012",
+        "5989786317",
+        "5993596793",
+        "5997996462"
+      ],
+      "median": 1500000.0,
+      "p25": 1500000.0,
+      "p75": 1500000.0
+    },
+    "skills": {
+      "analysed_postings": 49,
+      "postings_with_skills": 25,
+      "top_skills": [
+        {
+          "name": "analytics",
+          "posting_count": 4,
+          "posting_ids": [
+            "5987835937",
+            "5989786317",
+            "5996255177",
+            "5996767200"
+          ]
+        },
+        {
+          "name": "Data Analytics",
+          "posting_count": 4,
+          "posting_ids": [
+            "5988869388",
+            "5988869393",
+            "5993356835",
+            "6000805227"
+          ]
+        },
+        {
+          "name": "reporting",
+          "posting_count": 4,
+          "posting_ids": [
+            "5982438950",
+            "5987835937",
+            "5989786317",
+            "5996255177"
+          ]
+        },
+        {
+          "name": "SQL",
+          "posting_count": 4,
+          "posting_ids": [
+            "5983734064",
+            "5993596793",
+            "5996767200",
+            "6000805227"
+          ]
+        },
+        {
+          "name": "AI",
+          "posting_count": 3,
+          "posting_ids": [
+            "5965395340",
+            "5988869388",
+            "5988869393"
+          ]
+        },
+        {
+          "name": "Business Intelligence",
+          "posting_count": 3,
+          "posting_ids": [
+            "5982438950",
+            "5988869388",
+            "5988869393"
+          ]
+        },
+        {
+          "name": "Data Analysis",
+          "posting_count": 3,
+          "posting_ids": [
+            "5963084588",
+            "5964494066",
+            "5975254354"
+          ]
+        },
+        {
+          "name": "Governance",
+          "posting_count": 3,
+          "posting_ids": [
+            "5987835937",
+            "5989786317",
+            "5996926719"
+          ]
+        },
+        {
+          "name": "Application Development",
+          "posting_count": 2,
+          "posting_ids": [
+            "5988869388",
+            "5988869393"
+          ]
+        },
+        {
+          "name": "architecture",
+          "posting_count": 2,
+          "posting_ids": [
+            "5987835937",
+            "5989786317"
+          ]
+        }
+      ]
+    }
+  },
+  "insights": [
+    {
+      "dimension": "Demand",
+      "finding": "49 relevant unique postings retrieved; 33 of 49 dated postings were published in the last 14 days. The initial query's provider count was 65 (not verified market-wide vacancies).",
+      "confidence": "High",
+      "supporting_postings": 49,
+      "evidence_ids": [
+        "5963084588",
+        "5963463980",
+        "5964494066",
+        "5964774530",
+        "5964782207",
+        "5965395340",
+        "5967974292",
+        "5969568911",
+        "5970531286",
+        "5970562569",
+        "5972370915",
+        "5972408749",
+        "5972595057",
+        "5973111570",
+        "5975254354",
+        "5979238099",
+        "5982438950",
+        "5983333533",
+        "5983734064",
+        "5984919007",
+        "5985833675",
+        "5986177203",
+        "5986479610",
+        "5987233012",
+        "5987239980",
+        "5987462482",
+        "5987835937",
+        "5988271203",
+        "5988869388",
+        "5988869393",
+        "5989783492",
+        "5989786317",
+        "5990723811",
+        "5991319463",
+        "5993356835",
+        "5993508417",
+        "5993596793",
+        "5994548741",
+        "5995666089",
+        "5996252513",
+        "5996255177",
+        "5996767200",
+        "5996926719",
+        "5997996462",
+        "6000804540",
+        "6000805227",
+        "6000805333",
+        "6001429083",
+        "6001461608"
+      ]
+    },
+    {
+      "dimension": "Demand",
+      "finding": "Eurofins GSC IT DC had 3 sampled postings, the highest named employer count; 44 distinct employers were observed.",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "evidence_ids": [
+        "5969568911",
+        "5988869388",
+        "5988869393"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "7/49 sampled postings disclosed numeric pay (14.3%).",
+      "confidence": "Low",
+      "supporting_postings": 7,
+      "evidence_ids": [
+        "5963084588",
+        "5964494066",
+        "5967974292",
+        "5987233012",
+        "5989786317",
+        "5993596793",
+        "5997996462"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "Annualized median midpoint: INR 1,500,000; middle 50%: INR 1,500,000–INR 1,500,000 across 1 comparable postings.",
+      "confidence": "Low",
+      "supporting_postings": 1,
+      "evidence_ids": [
+        "5989786317"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "finding": "analytics led explicit skill mentions in 4 of 49 successfully analysed postings.",
+      "confidence": "Low",
+      "supporting_postings": 4,
+      "evidence_ids": [
+        "5987835937",
+        "5989786317",
+        "5996255177",
+        "5996767200"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "title_reason": "Retain the clarified role; the most frequent title was Data Analyst (13 postings).",
+    "salary_band": null,
+    "salary_reason": "Insufficient comparable pay (five observations required); collect verified compensation before suggesting a band.",
+    "top_skills": [
+      "analytics",
+      "Data Analytics",
+      "reporting",
+      "SQL",
+      "AI"
+    ],
+    "skills_reason": "Lead with verified skills mentioned in at least two analysed postings, subject to actual role requirements."
+  },
+  "hiring_outlook": {
+    "label": "Hard to fill",
+    "reason": "High recent employer demand in the sample is a directional pressure signal; candidate scarcity and time-to-fill are unmeasured.",
+    "confidence": "Low"
+  },
+  "run_notes": {
+    "retrieval_status": "retrieval_complete",
+    "postings_retrieved": 49,
+    "postings_analysed": 49,
+    "clarification_rounds": 0,
+    "clarification_history": [],
+    "search_plan": {
+      "country": "in",
+      "where": "Bangalore",
+      "scope": "local",
+      "title_variants": [
+        "Data Analyst",
+        "Business Data Analyst",
+        "Data Insights Analyst"
+      ],
+      "target_postings": 25,
+      "results_per_page": 50,
+      "max_days_old": 30
+    },
+    "search_attempts": [
+      {
+        "round": 1,
+        "query": {
+          "country": "in",
+          "where": "Bangalore",
+          "scope": "local",
+          "title": "Data Analyst",
+          "page": 1,
+          "max_days_old": 30,
+          "results_per_page": 50
+        },
+        "provider_total": 65,
+        "raw_count": 50,
+        "malformed_count": 0,
+        "irrelevant_count": 0,
+        "duplicate_count": 1,
+        "added_count": 49,
+        "error": null
+      }
+    ],
+    "analysis_batches": [
+      {
+        "batch": 1,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 4,
+        "error": null
+      },
+      {
+        "batch": 2,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 0,
+        "error": null
+      },
+      {
+        "batch": 3,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 2,
+        "error": null
+      },
+      {
+        "batch": 4,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 0,
+        "error": null
+      },
+      {
+        "batch": 5,
+        "requested": 1,
+        "analysed": 1,
+        "rejected_mentions": 2,
+        "error": null
+      }
+    ],
+    "notes": [
+      "Relevance uses planned title tokens and provider location filters; not semantic verification.",
+      "Local Adzuna searches use a 25 km radius.",
+      "Discarded 8 model-proposed skill/pay mentions not present verbatim in supplied snippets."
+    ],
+    "assumptions": [
+      "This is a non-random sample of deduplicated ads, not a census of open jobs or vacancies.",
+      "Provider totals describe individual overlapping queries; they are not summed as demand.",
+      "Role relevance is lexical; location is provider-filtered and snippets may be truncated.",
+      "Skill counts use explicit LLM-extracted mentions checked against source text and merged by aliases; omissions are possible.",
+      "Pay disclosure counts explicit numeric compensation or provider bounds marked not predicted. Predicted/unknown pay alone is not disclosed pay.",
+      "Only comparable explicit-period local-currency amounts enter salary statistics; range midpoints are annualized. No FX conversion or invented pay periods.",
+      "Rate conversion assumes 2,080 hours, 260 work days, 52 weeks or 12 months per year; part-time postings are excluded from comparable pay.",
+      "Confidence tags describe strength of observed sample evidence, not population estimates. High: >=25 supporting ads and >=70% coverage; Medium: >=10 and >=35%; Low otherwise.",
+      "Hiring outlook is a directional demand-pressure heuristic; candidate supply, time-to-fill and actual application competition are not measured."
+    ]
+  },
+  "evidence": [
+    {
+      "posting_id": "5969568911",
+      "url": "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5983734064",
+      "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5987233012",
+      "url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5996767200",
+      "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5988869393",
+      "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5964774530",
+      "url": "https://www.adzuna.in/details/5964774530?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5972408749",
+      "url": "https://www.adzuna.in/details/5972408749?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5972370915",
+      "url": "https://www.adzuna.in/details/5972370915?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5987239980",
+      "url": "https://www.adzuna.in/details/5987239980?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5982438950",
+      "url": "https://www.adzuna.in/details/5982438950?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5979238099",
+      "url": "https://www.adzuna.in/details/5979238099?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5989783492",
+      "url": "https://www.adzuna.in/details/5989783492?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5995666089",
+      "url": "https://www.adzuna.in/details/5995666089?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "6000805227",
+      "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "6000804540",
+      "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "6001461608",
+      "url": "https://www.adzuna.in/details/6001461608?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5964494066",
+      "url": "https://www.adzuna.in/details/5964494066?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5973111570",
+      "url": "https://www.adzuna.in/details/5973111570?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5970531286",
+      "url": "https://www.adzuna.in/details/5970531286?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5986177203",
+      "url": "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5987462482",
+      "url": "https://www.adzuna.in/details/5987462482?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5991319463",
+      "url": "https://www.adzuna.in/details/5991319463?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5990723811",
+      "url": "https://www.adzuna.in/details/5990723811?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994548741",
+      "url": "https://www.adzuna.in/details/5994548741?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5983333533",
+      "url": "https://www.adzuna.in/details/5983333533?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5996252513",
+      "url": "https://www.adzuna.in/details/5996252513?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5997996462",
+      "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5988869388",
+      "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5963084588",
+      "url": "https://www.adzuna.in/details/5963084588?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5963463980",
+      "url": "https://www.adzuna.in/details/5963463980?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5975254354",
+      "url": "https://www.adzuna.in/details/5975254354?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "6000805333",
+      "url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5964782207",
+      "url": "https://www.adzuna.in/details/5964782207?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5993596793",
+      "url": "https://www.adzuna.in/details/5993596793?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5993508417",
+      "url": "https://www.adzuna.in/details/5993508417?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "6001429083",
+      "url": "https://www.adzuna.in/details/6001429083?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5967974292",
+      "url": "https://www.adzuna.in/details/5967974292?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5996926719",
+      "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5972595057",
+      "url": "https://www.adzuna.in/details/5972595057?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5970562569",
+      "url": "https://www.adzuna.in/details/5970562569?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5987835937",
+      "url": "https://www.adzuna.in/details/5987835937?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5986479610",
+      "url": "https://www.adzuna.in/details/5986479610?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5989786317",
+      "url": "https://www.adzuna.in/details/5989786317?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5993356835",
+      "url": "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5988271203",
+      "url": "https://www.adzuna.in/details/5988271203?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5996255177",
+      "url": "https://www.adzuna.in/details/5996255177?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5984919007",
+      "url": "https://www.adzuna.in/details/5984919007?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5965395340",
+      "url": "https://www.adzuna.in/details/5965395340?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5985833675",
+      "url": "https://www.adzuna.in/details/5985833675?utm_medium=api&utm_source=b36127e7"
+    }
+  ],
+  "source_name": "The Adzuna API",
+  "source_url": "https://www.adzuna.co.uk/"
+}

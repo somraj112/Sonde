@@ -1,0 +1,735 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2026-12-12",
+  "request": {
+    "role": "Software Engineer",
+    "location": "Bangalore",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null
+  },
+  "summary": [
+    "Sonde retrieved 49 deduplicated postings for Software Engineer in Bangalore; this is observed demand, not a census.",
+    "49 postings were analysed for skills; 0 contained comparable pay.",
+    "Directional hiring outlook is competitive, based on observed demand rather than measured talent supply."
+  ],
+  "metrics": {
+    "demand": {
+      "unique_postings": 49,
+      "dated_postings": 49,
+      "recent_14_days": 17,
+      "recent_posting_ids": [
+        "5983733903",
+        "5984730029",
+        "5988099646",
+        "5993048211",
+        "5993596811",
+        "5993596849",
+        "5994907441",
+        "5994907470",
+        "5994924176",
+        "5994924180",
+        "5994924198",
+        "5994924208",
+        "5994924243",
+        "5996474945",
+        "5998252577",
+        "6000046246",
+        "6000046248"
+      ],
+      "named_employer_postings": 49,
+      "distinct_employers": 23,
+      "top_employers": [
+        {
+          "name": "Cisco",
+          "posting_count": 7,
+          "posting_ids": [
+            "5966097024",
+            "5967002510",
+            "5971860182",
+            "5971872808",
+            "5973103610",
+            "5974335594",
+            "5977322893"
+          ]
+        },
+        {
+          "name": "Trigent Software Private Limited",
+          "posting_count": 7,
+          "posting_ids": [
+            "5993596811",
+            "5993596849",
+            "5994907441",
+            "5994907470",
+            "5998252577",
+            "6000046246",
+            "6000046248"
+          ]
+        },
+        {
+          "name": "Eurofins GSC IT DC",
+          "posting_count": 5,
+          "posting_ids": [
+            "5969569130",
+            "5977501600",
+            "5983733903",
+            "5988099646",
+            "5994924208"
+          ]
+        },
+        {
+          "name": "Smiths Detection",
+          "posting_count": 5,
+          "posting_ids": [
+            "5976886263",
+            "5976886318",
+            "5993048211",
+            "5994924176",
+            "5994924198"
+          ]
+        },
+        {
+          "name": "Esyasoft Technologies Private Limited",
+          "posting_count": 4,
+          "posting_ids": [
+            "5971491830",
+            "5971491847",
+            "5971491915",
+            "5978989899"
+          ]
+        }
+      ],
+      "top_titles": [
+        {
+          "name": "Software Engineer",
+          "posting_count": 21,
+          "posting_ids": [
+            "5963447085",
+            "5963565933",
+            "5966097024",
+            "5967002510",
+            "5967713245",
+            "5967961009",
+            "5967969514",
+            "5970520275",
+            "5971860182",
+            "5971872808",
+            "5973103610",
+            "5974335594",
+            "5975006852",
+            "5976089739",
+            "5977322893",
+            "5978298869",
+            "5978298953",
+            "5978647581",
+            "5980891809",
+            "5993048211",
+            "5994924176"
+          ]
+        },
+        {
+          "name": "Senior Software Engineer",
+          "posting_count": 6,
+          "posting_ids": [
+            "5968301934",
+            "5969569130",
+            "5976886263",
+            "5983733903",
+            "5988099646",
+            "5994924198"
+          ]
+        },
+        {
+          "name": "Software Engineering - Custom Software Engineer",
+          "posting_count": 3,
+          "posting_ids": [
+            "5993596811",
+            "6000046246",
+            "6000046248"
+          ]
+        },
+        {
+          "name": "Lead Software Engineer",
+          "posting_count": 2,
+          "posting_ids": [
+            "5971684896",
+            "5976886318"
+          ]
+        },
+        {
+          "name": "Software Engineer II",
+          "posting_count": 2,
+          "posting_ids": [
+            "5994907470",
+            "5994924243"
+          ]
+        }
+      ],
+      "first_query_provider_total": 1331
+    },
+    "compensation": {
+      "currency": "INR",
+      "period": "annualized",
+      "disclosed_postings": 12,
+      "disclosure_percent": 24.5,
+      "predicted_postings": 0,
+      "comparable_postings": 0,
+      "comparable_posting_ids": [],
+      "annualized_values": [],
+      "disclosed_posting_ids": [
+        "5967961009",
+        "5971491830",
+        "5971491847",
+        "5971491915",
+        "5978989899",
+        "5993596811",
+        "5993596849",
+        "5994907441",
+        "5994907470",
+        "5998252577",
+        "6000046246",
+        "6000046248"
+      ],
+      "median": null,
+      "p25": null,
+      "p75": null
+    },
+    "skills": {
+      "analysed_postings": 49,
+      "postings_with_skills": 40,
+      "top_skills": [
+        {
+          "name": "agile methodologies",
+          "posting_count": 4,
+          "posting_ids": [
+            "5993596811",
+            "5994907441",
+            "6000046246",
+            "6000046248"
+          ]
+        },
+        {
+          "name": "coding",
+          "posting_count": 4,
+          "posting_ids": [
+            "5993596811",
+            "5994907441",
+            "6000046246",
+            "6000046248"
+          ]
+        },
+        {
+          "name": "designing",
+          "posting_count": 4,
+          "posting_ids": [
+            "5993596811",
+            "5994907441",
+            "6000046246",
+            "6000046248"
+          ]
+        },
+        {
+          "name": "C++",
+          "posting_count": 3,
+          "posting_ids": [
+            "5971872808",
+            "5993048211",
+            "5998252577"
+          ]
+        },
+        {
+          "name": "collaboration",
+          "posting_count": 3,
+          "posting_ids": [
+            "5993596811",
+            "6000046246",
+            "6000046248"
+          ]
+        },
+        {
+          "name": "distributed systems",
+          "posting_count": 3,
+          "posting_ids": [
+            "5967002510",
+            "5968301934",
+            "5977322893"
+          ]
+        },
+        {
+          "name": "Python",
+          "posting_count": 3,
+          "posting_ids": [
+            "5967969514",
+            "5978989899",
+            "5993048211"
+          ]
+        },
+        {
+          "name": "scalable",
+          "posting_count": 3,
+          "posting_ids": [
+            "5967002510",
+            "5994907441",
+            "5994924208"
+          ]
+        },
+        {
+          "name": "Agile",
+          "posting_count": 2,
+          "posting_ids": [
+            "5971491830",
+            "5976886263"
+          ]
+        },
+        {
+          "name": "APIs",
+          "posting_count": 2,
+          "posting_ids": [
+            "5970900932",
+            "5971684896"
+          ]
+        }
+      ]
+    }
+  },
+  "insights": [
+    {
+      "dimension": "Demand",
+      "finding": "49 relevant unique postings retrieved; 17 of 49 dated postings were published in the last 14 days. The initial query's provider count was 1331 (not verified market-wide vacancies).",
+      "confidence": "High",
+      "supporting_postings": 49,
+      "evidence_ids": [
+        "5963447085",
+        "5963565860",
+        "5963565872",
+        "5963565933",
+        "5966097024",
+        "5967002510",
+        "5967713245",
+        "5967961009",
+        "5967969514",
+        "5968301934",
+        "5969569130",
+        "5970520275",
+        "5970900932",
+        "5971491830",
+        "5971491847",
+        "5971491915",
+        "5971684896",
+        "5971860182",
+        "5971872808",
+        "5973103610",
+        "5974335594",
+        "5975006852",
+        "5976089739",
+        "5976886263",
+        "5976886318",
+        "5977322893",
+        "5977501600",
+        "5978298869",
+        "5978298953",
+        "5978647581",
+        "5978989899",
+        "5980891809",
+        "5983733903",
+        "5984730029",
+        "5988099646",
+        "5993048211",
+        "5993596811",
+        "5993596849",
+        "5994907441",
+        "5994907470",
+        "5994924176",
+        "5994924180",
+        "5994924198",
+        "5994924208",
+        "5994924243",
+        "5996474945",
+        "5998252577",
+        "6000046246",
+        "6000046248"
+      ]
+    },
+    {
+      "dimension": "Demand",
+      "finding": "Cisco had 7 sampled postings, the highest named employer count; 23 distinct employers were observed.",
+      "confidence": "Low",
+      "supporting_postings": 7,
+      "evidence_ids": [
+        "5966097024",
+        "5967002510",
+        "5971860182",
+        "5971872808",
+        "5973103610",
+        "5974335594",
+        "5977322893"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "12/49 sampled postings disclosed numeric pay (24.5%).",
+      "confidence": "Low",
+      "supporting_postings": 12,
+      "evidence_ids": [
+        "5967961009",
+        "5971491830",
+        "5971491847",
+        "5971491915",
+        "5978989899",
+        "5993596811",
+        "5993596849",
+        "5994907441",
+        "5994907470",
+        "5998252577",
+        "6000046246",
+        "6000046248"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "finding": "No comparable disclosed pay with a known period and matching currency; median and middle 50% are unavailable.",
+      "confidence": "Low",
+      "supporting_postings": 0,
+      "evidence_ids": []
+    },
+    {
+      "dimension": "Skills",
+      "finding": "agile methodologies led explicit skill mentions in 4 of 49 successfully analysed postings.",
+      "confidence": "Low",
+      "supporting_postings": 4,
+      "evidence_ids": [
+        "5993596811",
+        "5994907441",
+        "6000046246",
+        "6000046248"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Software Engineer",
+    "title_reason": "Retain the clarified role; the most frequent title was Software Engineer (21 postings).",
+    "salary_band": null,
+    "salary_reason": "Insufficient comparable pay (five observations required); collect verified compensation before suggesting a band.",
+    "top_skills": [
+      "agile methodologies",
+      "coding",
+      "designing",
+      "C++",
+      "collaboration"
+    ],
+    "skills_reason": "Lead with verified skills mentioned in at least two analysed postings, subject to actual role requirements."
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Observed postings provide a demand signal but do not establish lower or extreme hiring pressure; candidate supply is unknown.",
+    "confidence": "Low"
+  },
+  "run_notes": {
+    "retrieval_status": "retrieval_complete",
+    "postings_retrieved": 49,
+    "postings_analysed": 49,
+    "clarification_rounds": 1,
+    "clarification_history": [
+      {
+        "round": 1,
+        "questions": [
+          {
+            "field": "role",
+            "prompt": "What specific engineering discipline or title are you looking for (e.g., Software Engineer, Mechanical Engineer)?"
+          }
+        ],
+        "answers": {
+          "role": "Software Engineer"
+        },
+        "issues": []
+      }
+    ],
+    "search_plan": {
+      "country": "in",
+      "where": "Bangalore",
+      "scope": "local",
+      "title_variants": [
+        "Software Engineer",
+        "Software Developer",
+        "Full Stack Engineer"
+      ],
+      "target_postings": 25,
+      "results_per_page": 50,
+      "max_days_old": 30
+    },
+    "search_attempts": [
+      {
+        "round": 1,
+        "query": {
+          "country": "in",
+          "where": "Bangalore",
+          "scope": "local",
+          "title": "Software Engineer",
+          "page": 1,
+          "max_days_old": 30,
+          "results_per_page": 50
+        },
+        "provider_total": 1331,
+        "raw_count": 50,
+        "malformed_count": 0,
+        "irrelevant_count": 1,
+        "duplicate_count": 0,
+        "added_count": 49,
+        "error": null
+      }
+    ],
+    "analysis_batches": [
+      {
+        "batch": 1,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 9,
+        "error": null
+      },
+      {
+        "batch": 2,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 0,
+        "error": null
+      },
+      {
+        "batch": 3,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 8,
+        "error": null
+      },
+      {
+        "batch": 4,
+        "requested": 12,
+        "analysed": 12,
+        "rejected_mentions": 1,
+        "error": null
+      },
+      {
+        "batch": 5,
+        "requested": 1,
+        "analysed": 1,
+        "rejected_mentions": 0,
+        "error": null
+      }
+    ],
+    "notes": [
+      "Relevance uses planned title tokens and provider location filters; not semantic verification.",
+      "Local Adzuna searches use a 25 km radius.",
+      "Discarded 18 model-proposed skill/pay mentions not present verbatim in supplied snippets."
+    ],
+    "assumptions": [
+      "This is a non-random sample of deduplicated ads, not a census of open jobs or vacancies.",
+      "Provider totals describe individual overlapping queries; they are not summed as demand.",
+      "Role relevance is lexical; location is provider-filtered and snippets may be truncated.",
+      "Skill counts use explicit LLM-extracted mentions checked against source text and merged by aliases; omissions are possible.",
+      "Pay disclosure counts explicit numeric compensation or provider bounds marked not predicted. Predicted/unknown pay alone is not disclosed pay.",
+      "Only comparable explicit-period local-currency amounts enter salary statistics; range midpoints are annualized. No FX conversion or invented pay periods.",
+      "Rate conversion assumes 2,080 hours, 260 work days, 52 weeks or 12 months per year; part-time postings are excluded from comparable pay.",
+      "Confidence tags describe strength of observed sample evidence, not population estimates. High: >=25 supporting ads and >=70% coverage; Medium: >=10 and >=35%; Low otherwise.",
+      "Hiring outlook is a directional demand-pressure heuristic; candidate supply, time-to-fill and actual application competition are not measured."
+    ]
+  },
+  "evidence": [
+    {
+      "posting_id": "5993596811",
+      "url": "https://www.adzuna.in/details/5993596811?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "6000046246",
+      "url": "https://www.adzuna.in/details/6000046246?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "6000046248",
+      "url": "https://www.adzuna.in/details/6000046248?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994924176",
+      "url": "https://www.adzuna.in/details/5994924176?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5963565933",
+      "url": "https://www.adzuna.in/details/5963565933?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5993048211",
+      "url": "https://www.adzuna.in/details/5993048211?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994907441",
+      "url": "https://www.adzuna.in/details/5994907441?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5998252577",
+      "url": "https://www.adzuna.in/details/5998252577?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5969569130",
+      "url": "https://www.adzuna.in/details/5969569130?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5976886263",
+      "url": "https://www.adzuna.in/details/5976886263?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994924243",
+      "url": "https://www.adzuna.in/details/5994924243?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994924198",
+      "url": "https://www.adzuna.in/details/5994924198?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5983733903",
+      "url": "https://www.adzuna.in/details/5983733903?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5971684896",
+      "url": "https://www.adzuna.in/details/5971684896?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5963565860",
+      "url": "https://www.adzuna.in/details/5963565860?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5963565872",
+      "url": "https://www.adzuna.in/details/5963565872?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5988099646",
+      "url": "https://www.adzuna.in/details/5988099646?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5976886318",
+      "url": "https://www.adzuna.in/details/5976886318?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5977501600",
+      "url": "https://www.adzuna.in/details/5977501600?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5993596849",
+      "url": "https://www.adzuna.in/details/5993596849?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994907470",
+      "url": "https://www.adzuna.in/details/5994907470?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5968301934",
+      "url": "https://www.adzuna.in/details/5968301934?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5996474945",
+      "url": "https://www.adzuna.in/details/5996474945?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5970900932",
+      "url": "https://www.adzuna.in/details/5970900932?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5971491847",
+      "url": "https://www.adzuna.in/details/5971491847?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5971491830",
+      "url": "https://www.adzuna.in/details/5971491830?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5978989899",
+      "url": "https://www.adzuna.in/details/5978989899?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994924180",
+      "url": "https://www.adzuna.in/details/5994924180?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5994924208",
+      "url": "https://www.adzuna.in/details/5994924208?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5984730029",
+      "url": "https://www.adzuna.in/details/5984730029?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5971491915",
+      "url": "https://www.adzuna.in/details/5971491915?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5963447085",
+      "url": "https://www.adzuna.in/details/5963447085?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5967002510",
+      "url": "https://www.adzuna.in/details/5967002510?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5966097024",
+      "url": "https://www.adzuna.in/details/5966097024?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5967961009",
+      "url": "https://www.adzuna.in/details/5967961009?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5967713245",
+      "url": "https://www.adzuna.in/details/5967713245?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5967969514",
+      "url": "https://www.adzuna.in/details/5967969514?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5970520275",
+      "url": "https://www.adzuna.in/details/5970520275?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5971872808",
+      "url": "https://www.adzuna.in/details/5971872808?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5971860182",
+      "url": "https://www.adzuna.in/details/5971860182?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5973103610",
+      "url": "https://www.adzuna.in/details/5973103610?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5974335594",
+      "url": "https://www.adzuna.in/details/5974335594?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5975006852",
+      "url": "https://www.adzuna.in/details/5975006852?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5977322893",
+      "url": "https://www.adzuna.in/details/5977322893?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5976089739",
+      "url": "https://www.adzuna.in/details/5976089739?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5978647581",
+      "url": "https://www.adzuna.in/details/5978647581?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5978298953",
+      "url": "https://www.adzuna.in/details/5978298953?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5978298869",
+      "url": "https://www.adzuna.in/details/5978298869?utm_medium=api&utm_source=b36127e7"
+    },
+    {
+      "posting_id": "5980891809",
+      "url": "https://www.adzuna.in/details/5980891809?utm_medium=api&utm_source=b36127e7"
+    }
+  ],
+  "source_name": "The Adzuna API",
+  "source_url": "https://www.adzuna.co.uk/"
+}
